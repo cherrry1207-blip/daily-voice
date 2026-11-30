@@ -226,10 +226,10 @@ body[data-view=home] .track-heading { padding-inline:0; }
 }
 #seek::-webkit-slider-thumb {
   -webkit-appearance:none; appearance:none; width:12px; height:12px;
-  margin-top:-4px; border:0; border-radius:50%; background:#111;
+  margin-top:-4px; border:0; box-shadow:none; border-radius:50%; background:#111;
 }
-#seek[data-at-start]::-webkit-slider-thumb { background:transparent; }
-#seek[data-at-start]::-moz-range-thumb { background:transparent; }
+#seek[data-at-start]::-webkit-slider-thumb { opacity:0; }
+#seek[data-at-start]::-moz-range-thumb { opacity:0; }
 #seek::-moz-range-track { height:4px; border-radius:999px; background:#F0F1F6; }
 #seek::-moz-range-progress { height:4px; border-radius:999px; background:#111; }
 #seek::-moz-range-thumb { width:12px; height:12px; border:0; border-radius:50%; background:#111; }
@@ -288,14 +288,16 @@ body[data-view=detail] .track-heading { padding:4px 8px 28px 0; }
 #listened-date { display:none; }
 body[data-view=detail] #listened-date { display:block; margin-top:7px; color:#B8BDC7; font-size:13px; }
 body[data-view=detail] .playback-surface {
-  position:relative; background:white; border-radius:20px 20px 0 0; padding:32px 20px 18px;
+  position:relative; background:white; border-radius:20px 20px 0 0;
+  --detail-badge-height:32px;
+  padding:calc(var(--detail-badge-height) + 20px) 20px 18px;
 }
 body[data-view=detail] .player-actions { margin:0 0 30px; padding-inline:10px; }
 body[data-view=detail] #status:not(.media-error) { position:absolute; clip-path:inset(50%); }
 body[data-view=detail] #mark-heard {
-  position:absolute; inset:0 0 auto auto; width:auto; margin:0; padding:5px 12px; min-height:28px;
-  border-radius:0 20px 0 10px;
-  background:#f7f8fb; color:#4e5562; font-size:13px;
+  position:absolute; inset:0 0 auto auto; width:auto; margin:0; padding:0 10px; height:var(--detail-badge-height); min-height:0;
+  border-radius:0 20px 0 14px;
+  background:#E7F2FF; color:#A9D4FF; font-size:13px;
 }
 #study-form { margin:0; }
 #transcript-details { margin:0; padding:16px 20px 20px; background:white; border-radius:0 0 20px 20px; border-top:1px solid var(--line); }
@@ -327,7 +329,7 @@ body[data-view=detail] #mark-heard {
 }
 #episode-words button { flex:0 0 60px; width:60px; padding-inline:6px; border:0; box-shadow:inset 0 0 0 1px #1C1F28; background:#FFF; color:#1C1F28; font-weight:400; line-height:18px; letter-spacing:0; }
 #lookup-word { padding-inline:10px; border:1px solid #5D687D; background:transparent; color:#1C1F28; font-weight:500; line-height:15px; }
-#lookup-word:disabled { opacity:1; background:#F4F5F9; color:#B8BDC7; border-color:#E6E8EF; }
+#lookup-word:disabled { opacity:1; background:#F4F5F9; color:#B8BDC7; border:0; }
 body[data-view=home] #mark-heard:disabled { opacity:1; background:#F0F1F6; color:#B8BDC7; }
 @media (max-width:360px) {
   body[data-view=home] header { padding-right:65px; }
@@ -409,7 +411,7 @@ body[data-view=queue] { background:#F4F5FA; }
 body[data-view=queue] header { display:none; }
 body[data-view=queue] #player-card { padding:0; background:transparent; }
 body[data-view=queue] .track-heading { padding:4px 8px 28px; }
-body[data-view=queue] #listened-date { display:block; color:#B8BDC7; font-size:13px; margin-top:7px; }
+body[data-view=queue] #listened-date { display:block; color:#B8BDC7; font-size:13px; line-height:18px; margin-top:8px; }
 body[data-view=queue] .playback-surface { background:white; border-radius:20px 20px 0 0; padding:32px 20px 25px; }
 body[data-view=queue][data-queue-source=all] .playback-surface { border-radius:20px; }
 body[data-view=queue] .player-actions { margin:0 0 30px; padding-inline:20px; }
@@ -423,8 +425,8 @@ body[data-view=queue] :is(#restart,#loop,#mark-heard,#episode-vocabulary,.links,
 #queue-prev, #queue-next { display:none; }
 body[data-view=queue] .player-actions :is(#queue-prev,#queue-next) { display:grid; }
 body[data-view=queue] #episode { font-size:11px; letter-spacing:.8px; }
-body[data-view=queue][data-queue-source=all] #episode { line-height:15px; margin-bottom:17px; }
-body[data-view=queue][data-queue-source=all] #player-card h2 { font-size:32px; line-height:42px; }
+body[data-view=queue] #episode { line-height:15px; margin-bottom:17px; color:#5D687D; font-weight:600; }
+body[data-view=queue] #player-card #title { font-size:32px; line-height:42px; font-weight:600; }
 
 
 .import-entry { margin:24px 0 0; text-align:center; }
@@ -443,27 +445,46 @@ body[data-view=queue][data-queue-source=all] #player-card h2 { font-size:32px; l
 #close-import { margin-top:10px; }
 #imported-translation { margin-top:14px; color:var(--muted); white-space:pre-wrap; font-size:14px; }
 
-#queue-complete, #retry-audio { margin:12px 0 0; }
-body[data-audio=loading] #status { position:static; clip-path:none; }
+#retry-audio { margin:12px 0 0; }
+#queue-complete { margin:24px 0 0; padding:28px 20px 24px; border-radius:20px; background:#FFF; }
+#player-card #queue-complete-title { margin:0 0 18px; font:600 24px/32px Outfit,sans-serif; }
+#queue-complete-copy { margin:0 0 16px; white-space:pre-line; color:#B8BDC7; font-size:14px; line-height:21px; }
+#queue-return { width:100%; min-height:48px; border:0; border-radius:10px; background:#1C1F28; color:#FFF; }
+#queue-replay { font:600 16px/20px Outfit,sans-serif; }
+body[data-view=queue][data-queue-source=listened] #transcript-details { border-radius:0; padding-bottom:0; }
+body[data-view=queue][data-queue-source=listened] #translation-details { margin:0; padding-top:15px; border-radius:0 0 20px 20px; }
+body[data-view=queue][data-queue-source=listened] #translation-details > #imported-translation { margin-top:0; }
+body[data-view=queue][data-queue-source=listened] #translation-details > summary { display:none; }
+body[data-view=detail] .track-heading #episode { margin-bottom:8px; }
+body[data-view=detail] .track-heading #listened-date { margin-top:8px; }
+body[data-audio=loading] #status { position:static; clip-path:none; color:#B8BDC7; }
 body:is([data-audio=loading],[data-audio=error]) #seek { visibility:hidden; }
 #queue-prev,#queue-next { border:0; border-radius:50%; width:42px; height:42px; min-height:42px; place-items:center; background:#EAECF3; }
 .player-actions :is(#queue-prev,#queue-next) svg { display:block; width:22px; height:22px; }
 #queue-prev svg { transform:translateX(.5px); }
 #queue-next svg { transform:translateX(-.5px); }
 
-body[data-view=home][data-listened=true] .player-actions :is(#restart,#loop) { display:none; }
-body[data-view=home][data-listened=true] .player-actions :is(#queue-prev,#queue-next) { display:grid; }
+body[data-view=home][data-home-navigation=true] .player-actions :is(#restart,#loop) { display:none; }
+body[data-view=home][data-home-navigation=true] .player-actions :is(#queue-prev,#queue-next) { display:grid; }
 body[data-view=home][data-listened=true] #mark-heard:disabled { background:#EAECF3; color:#1C1F28; }
-#home-boundary:not(:empty) { color:var(--muted); font-size:13px; text-align:center; }
 #lookup-panel { width:min(100%,402px); max-width:100%; max-height:80vh; margin:auto auto 0;
-  box-sizing:border-box; padding:20px 20px max(20px,env(safe-area-inset-bottom)); border:0; border-radius:20px 20px 0 0; color:#1C1F28; }
+  box-sizing:border-box; padding:32px 24px max(24px,env(safe-area-inset-bottom)); border:0; border-radius:24px 24px 0 0; color:#1C1F28; background:#FFF; }
 #lookup-panel::backdrop { background:#1C1F2873; }
-#lookup-panel header { display:flex; justify-content:space-between; align-items:center; gap:12px; padding:0; }
-#lookup-panel h2 { font-size:22px; margin:0; }
-#lookup-panel :is(#lookup-result-term,#lookup-result-ipa,#lookup-result-meaning) { margin-bottom:8px; overflow-wrap:anywhere; }
-#lookup-result-term { font-weight:500; font-size:22px; }
-#lookup-result-ipa,#lookup-source { color:var(--muted); }
-#lookup-action { margin-top:12px; min-height:44px; width:100%; }
+#lookup-panel .lookup-header { min-height:24px; padding-right:36px; }
+#close-lookup {
+  position:absolute; top:20px; right:20px; display:grid; place-items:center;
+  width:24px; height:24px; min-height:24px; padding:0; border:0;
+  background:transparent; color:#1C1F28; font:400 24px/1 Outfit,sans-serif;
+}
+#lookup-panel #lookup-title { margin:0; font:600 12px/20px Outfit,sans-serif; color:#5D687D; }
+#lookup-result-term { margin:24px 0 14px; font:600 30px/36px Outfit,sans-serif; overflow-wrap:anywhere; }
+#lookup-result-ipa { margin:0 0 12px; color:#5D687D; font-size:14px; line-height:20px; }
+#lookup-result-meaning { margin:0 0 14px; font-size:16px; line-height:24px; white-space:pre-line; }
+#lookup-result-meaning, #lookup-source { overflow-wrap:anywhere; }
+#lookup-source, #lookup-save-hint { margin:0; color:#5D687D; font-size:13px; line-height:20px; }
+#lookup-result-ipa:empty, #lookup-result-meaning:empty, #lookup-feedback:empty { display:none; }
+#lookup-action { margin:12px 0 0; min-height:48px; width:100%; border:0; border-radius:10px; background:#1C1F28; color:#FFF; font:600 17px/22px Outfit,sans-serif; }
+#lookup-save-hint { margin-top:12px; color:#B8BDC7; }
 
 :root { background:#F4F5FA; color:#1C1F28; }
 main { max-width:402px; }
@@ -479,15 +500,21 @@ body[data-view=home] #player-card {
   margin-top:calc(28px + 7.52688cqw); padding-bottom:20px; border-radius:0 0 16px 16px;
 }
 body[data-view=home] #mark-heard { min-height:48px; border-radius:10px; font-size:20px; background:#1C1F28; color:#FFF; }
+body[data-view=home][data-listened=true] #player-card { padding-bottom:20px; }
+#home-unmark-heard {
+  margin:20px auto 0; padding:0 8px; min-height:24px;
+  border:0; background:transparent; color:#5D687D;
+  font-size:14px; font-weight:400; line-height:24px; letter-spacing:0.5px;
+}
+#home-unmark-heard:not([hidden]) { display:block; }
 body[data-view=home] #mark-heard:disabled,
 body[data-view=home][data-listened=true] #mark-heard:disabled { background:#B8B9BD; color:#FFF; }
 
-body[data-view=home][data-listened=true] .player-actions :is(#queue-prev,#queue-next) { position:relative; }
-body[data-view=home][data-listened=true] .player-actions :is(#queue-prev,#queue-next)::after {
+body[data-view=home][data-home-navigation=true] .player-actions :is(#queue-prev,#queue-next) { position:relative; }
+body[data-view=home][data-home-navigation=true] .player-actions :is(#queue-prev,#queue-next)::after {
   content:attr(aria-label); position:absolute; inset:calc(100% + 9px) auto auto 50%; transform:translateX(-50%);
-  font-size:12px; white-space:nowrap; color:#5D687D;
+  font-size:12px; white-space:nowrap; color:#B8BDC7;
 }
-#home-boundary { margin:6px 0 0; }
 .collection-grid button small { font-weight:300; line-height:20px; }
 .originals-link { margin:16px 0 0; }
 #originals-mode {
@@ -509,10 +536,31 @@ body[data-view=home][data-listened=true] .player-actions :is(#queue-prev,#queue-
 }
 #translation-details[open] > summary::after { transform:rotate(180deg); }
 #translation-details > #imported-translation { margin:15px 0 0; color:#5D687D; font-size:13px; line-height:20px; }
-body[data-view=detail] #lookup-word { width:62px; height:32px; min-height:32px; padding-inline:8px; border-radius:8px; font-weight:500; line-height:15px; letter-spacing:0; }
+body[data-view=detail] #lookup-word { width:62px; height:32px; min-height:32px; padding-inline:8px; border-radius:8px; font-weight:500; line-height:15px; letter-spacing:0; white-space:nowrap; }
 body[data-view=detail] #lookup-word:not(:disabled) { border:0; box-shadow:inset 0 0 0 1px #5D687D; background:#1C1F28; color:#FFF; }
 body[data-view=detail] .lookup-hint { color:#B8BDC7; font-size:12px; line-height:18px; text-align:right; }
-#empty-recordings, #nothing-heard, #words-empty { padding-block:16px; }
+#sentences-panel:has(.empty-state:not([hidden])), #words-panel:has(.empty-state:not([hidden])) {
+  padding:0; border-radius:20px;
+}
+.empty-state:is(#empty-recordings,#nothing-heard,#words-empty) {
+  display:grid; padding:36px 24px 32px; margin:0; color:#1C1F28;
+  font:400 14px/21px Outfit,sans-serif;
+}
+.empty-state .empty-count { margin:0 0 24px; color:#B8BDC7; font:600 40px/48px Outfit,sans-serif; }
+.empty-state:is(#empty-recordings,#nothing-heard,#words-empty) h2 { margin:0 0 18px; font:600 24px/30px Outfit,sans-serif; }
+.empty-state .empty-copy { margin:0 0 16px; color:#B8BDC7; }
+.empty-state button { width:100%; min-height:48px; border:0; border-radius:10px; background:#1C1F28; color:white; }
+#empty-play-all,#empty-words-count { color:#B8BDC7; font:400 15px/24px Outfit,sans-serif; }
+body[data-view=home] #mark-heard,
+:is(#play-all, #queue-return, #lookup-action, #prepare-import, #save-import),
+.empty-state button {
+  font-size:18px;
+  font-weight:500;
+  letter-spacing:0.5px;
+}
+#empty-words-count { position:fixed; bottom:max(40px, env(safe-area-inset-bottom)); inset-inline:0; text-align:center; }
+#play-all-bar:has(#empty-play-all:not([hidden])) { padding-bottom:max(40px, env(safe-area-inset-bottom)); }
+
 @media (max-width:360px) {
   body[data-view=home] main { padding-top:24px; }
   .collection-grid button { padding-inline:12px; }
@@ -530,14 +578,13 @@ body[data-view=originals] #list-title { color:#1C1F28; font:600 17px/24px Outfit
 <button type="button" id="back-home">Daily Voice</button><p id="route-status" role="status"></p>
 <header><p id="screen-eyebrow" class="collection-label" lang="en">YOUR COLLECTION</p><h1 id="screen-title" lang="en">Daily Voice</h1><p id="screen-description" lang="en">A little listening, every day.</p><time class="date-card" id="today"><span id="today-md"></span><span id="today-year"></span></time></header>
 <section class="card" id="words-panel" hidden aria-labelledby="words-title">
-<h2 id="words-title" lang="en">Vocabulary <span class="list-count" id="vocabulary-total">0</span></h2><div id="words-empty"><p>还没有收藏生词。</p><button type="button" id="start-words">Start listening</button></div><ul id="word-list"></ul>
+<h2 id="words-title" lang="en">Vocabulary <span class="list-count" id="vocabulary-total">0</span></h2><div id="words-empty" class="empty-state" hidden><p class="empty-count">0</p><h2>Your words start here</h2><p class="empty-copy">在句子详情中选词查义，<br>再将想复习的单词加入收藏。</p><button type="button" id="start-words">Start listening</button></div><ul id="word-list"></ul><p id="empty-words-count" hidden>0 saved words</p>
 </section>
 <div class="grid" id="study-grid">
 <section class="card" id="player-card" aria-labelledby="title">
 <div class="track-heading"><p class="label" id="episode"></p><h2 id="title" lang="en"></h2><span id="date-slot"><time id="listened-date" lang="en"></time></span></div>
 <div class="playback-surface">
 <p id="status" role="status"></p><button id="retry-audio" type="button" hidden>Retry</button>
-<div id="queue-complete" hidden><p role="status">Queue complete</p><button id="queue-replay" type="button">Replay</button> <button id="queue-return" type="button"></button></div>
 <div class="row player-actions">
 <button id="restart" type="button" aria-label="从头播放"><svg aria-hidden="true" focusable="false" width="42" height="42" viewBox="0 0 42 42" fill="none" xmlns="http://www.w3.org/2000/svg">
 <circle cx="21" cy="21" r="21" fill="#EAECF3"/>
@@ -556,7 +603,7 @@ body[data-view=originals] #list-title { color:#1C1F28; font:600 17px/24px Outfit
 <path d="M4 3V19" stroke-width="2" stroke-linejoin="round" stroke="#1C1F28"/>
 <path d="M8 11L18 3V19L8 11Z" fill="#1C1F28"/>
 </svg></button>
-<button id="play" type="button" aria-label="播放一遍"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M8 5v14l12-7z"/></svg></button>
+<button id="play" type="button" aria-label="播放一遍"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M8 5v14l12-7z"/></svg><span id="queue-replay" hidden>Replay</span></button>
 <button id="queue-next" type="button" aria-label="Next sentence"><svg aria-hidden="true" focusable="false" width="22" height="22" viewBox="0 0 22 22" fill="none" xmlns="http://www.w3.org/2000/svg">
 <path d="M18 3V19" stroke-width="2" stroke-linejoin="round" stroke="#1C1F28"/>
 <path d="M14 11L4 3V19L14 11Z" fill="#1C1F28"/>
@@ -590,27 +637,33 @@ body[data-view=originals] #list-title { color:#1C1F28; font:600 17px/24px Outfit
 <button type="button" data-rate="1.5">1.5×</button><button type="button" data-rate="2">2×</button>
 </div></details>
 </div>
-<p id="home-boundary" hidden></p><button id="mark-heard" lang="en" aria-pressed="false" disabled>Mark as listened</button>
+<button id="mark-heard" lang="en" aria-pressed="false" disabled>Mark as listened</button>
+<button id="home-unmark-heard" type="button" lang="en" hidden>Mark as unlistened</button>
 </div>
 <div id="study-slot"><div id="study-form">
 <details id="transcript-details"><summary lang="en">Transcript</summary>
 <p lang="en" id="transcript"></p>
 <p id="lookup-status" role="status"></p>
 <dialog id="lookup-panel" aria-labelledby="lookup-title">
-<header><h2 id="lookup-title">Look up</h2><button type="button" id="close-lookup">Close</button></header>
+<div class="lookup-header"><h2 id="lookup-title">WORD LOOKUP</h2><button type="button" id="close-lookup" aria-label="关闭查词">×</button></div>
 <p id="lookup-result-term"></p><p id="lookup-result-ipa"></p><p id="lookup-result-meaning"></p>
-<p id="lookup-source" hidden>ECDICT</p><p id="lookup-feedback" role="status"></p>
+<p id="lookup-source" hidden></p><p id="lookup-feedback" role="status"></p>
 <button id="lookup-action" type="button" hidden></button>
+<p id="lookup-save-hint" hidden>加入收藏后，可在 Words 中统一复习。</p>
 </dialog>
 <div class="lookup-row"><button id="lookup-word" lang="en" type="button" disabled>Look up</button></div>
 <p class="lookup-hint">选中单词或短语，即可查询音标和释义。</p></details>
 <details id="translation-details"><summary>Translate Chinese</summary><p id="imported-translation" lang="zh-CN"></p></details>
 <section id="episode-vocabulary" hidden aria-labelledby="episode-vocab-title"><h3 id="episode-vocab-title" lang="en">Words <span class="list-count" id="episode-word-total">0</span></h3><ul id="episode-words"></ul></section>
 <div class="links"><a id="original" target="_blank" rel="noopener">B 站原集</a><a id="compilation" target="_blank" rel="noopener">B 站单遍原声</a></div>
-</div></div></section>
+</div></div>
+<section id="queue-complete" hidden aria-labelledby="queue-complete-title">
+<h2 id="queue-complete-title" role="status">Queue complete</h2>
+<p id="queue-complete-copy"></p><button id="queue-return" type="button"></button>
+</section></section>
 <aside id="sentences-panel"><h2 id="list-title" lang="en"><span id="list-heading">Sentences</span> <span class="list-count" id="sentences-total">0</span></h2>
-<div id="nothing-heard" hidden><p>还没有标记为已听过的题目。</p><button type="button" id="start-listening">Start listening</button></div><div id="empty-recordings" hidden><p>暂无录音。</p><button type="button" id="reload-recordings">Reload library</button></div>
-<div class="items" id="items"></div><div id="play-all-bar"><button id="play-all" type="button" lang="en" disabled>Play All</button></div></aside>
+<div id="nothing-heard" class="empty-state" hidden><p class="empty-count">0</p><h2>No sentences yet</h2><p class="empty-copy">听完后，手动标记为已听。<br>这里会保留你标记过的句子。</p><button type="button" id="start-listening">Start listening</button></div><div id="empty-recordings" class="empty-state" hidden><p class="empty-count">0</p><h2>No recordings available</h2><p class="empty-copy">当前没有可播放的音频。<br>重新加载目录，或稍后再试。</p><button type="button" id="reload-recordings">Reload library</button></div>
+<div class="items" id="items"></div><div id="play-all-bar"><span id="empty-play-all" hidden>Play all · 0 items</span><button id="play-all" type="button" lang="en" disabled>Play All</button></div></aside>
 </div>
 <section class="collection" aria-labelledby="collection-title">
 <h2 id="collection-title" lang="en">Your collection</h2>
@@ -869,6 +922,58 @@ const $ = id => document.getElementById(id) ??
 let detachedStudy, detachedDate;
 const transcripts = ["Mother Teresa, who received a Nobel Peace Prize for her work on behalf of the poor, dies in Calcutta, India. She was 87 years old.", "Jerry, what time do you have? I have five o'clock.", "There are three things I have learned never to discuss with people, religion, politics, and the Great Pumpkin.", "Don't ever let somebody tell you, you can't do something.", "I have come here to chew bubblegum and kick ass, and I'm all out of bubblegum.", "The secret of life is just to live every moment.", "Another rogue trader has cost a bank billions.", "German Rolf Buchholz is the man with the most piercings. He's got 453.", "A satellite that was carried to space aboard the shuttle Discovery 20 years ago is about to fall to Earth, but nobody knows where the debris will hit.", "It's a lofty, probably impossible goal.", "New York swept the Tampa Bay Rays by identical 4–2 scores in a day-night doubleheader Wednesday.", "1936. Jim Henson, creator of the Muppets, from Kermit the Frog to Sesame Street, is born in Greenville, Mississippi.", "Asian tiger mosquitoes are native to the tropics of Southeast Asia, but in the past few years they've spread all across the Southeastern United States.", "Cats reputedly have nine lives, and he clearly wanted to spend at least one of them here in New York City.", "The frantic pacing—scene changes every 11 seconds on average— often leaves kids zoned out and spun up, unable to concentrate.", "Battered, soaked and flooded, the Philippines is being hit by its second typhoon in a week.", "A few years ago, they were thought to be useless, past their prime. Not now.", "If you are breathing, it is not too late. Get up and get going.", "A 67-year-old grandpa has been found alive after being stuck for six days at the bottom of a ravine.", "Saturday, an ultralight plane crashed into a Ferris wheel at a rural festival in Australia. Yet somehow no one on the amusement ride nor the plane was hurt.", "Heidi won the world over with her forever cute but slightly confused look.", "The project to put them online is expected to be completed by 2016.", "An alleged SAT cheating scandal has been uncovered at a prestigious Long Island High School. This college student is accused of taking the college entrance exam for at least six students.", "St. Louis takes the World Series opener on a cool night. It was 49 degrees at the start of the game.", "They searched for the missing throughout the night under generator-powered floodlights, as family members waited by the mounds of debris some in tears.", "It's the kind of thing you look forward to instead of some workout you dread and you think of it as work, and this is just fun.", "Superhero costumes as usual are big this year, especially from recent movies, like Thor and the Green Lantern.", "It's a pain because my fridges I dumped it today and the food's gone.", "He says he was simply going by the book when it comes to landing without gear and that he and his fellow pilots train for these types of incidents.", "It is the vegetable some love to hate, but now a new breed of broccoli, super broccoli developed in Britain may protect against heart disease, even some kinds of cancer.", "Mayor Sam Adams ordered that the camp be shut down Saturday, citing unhealthy conditions and the attraction of drug dealers and thieves.", "A preliminary government report predicts it will take 30 years or more to safely decommission the facility, and it could be decades before nearby residents who were forced to flee can return to the area.", "I was lifting chairs out of the way, broken glass, other sanitary items that I didn't want to get into, but it was perfect to say the least.", "Toyota is recalling more than half a million vehicles for problems that can make them difficult to steer.", "It's great. It's been a little bit nerve-racking and it's been a long process to get here.", "When the family left Vietnam by boat, bound for Thailand, but the boat was intercepted by pirates. After years of trying the father located his son in Thailand.", "A gooey mess snarls traffic along the busy Pennsylvania Turnpike. A leaking valve on a tanker spread driveway sealant across a 40-mile stretch of the eastbound side.", "The music is being played at a church in Germany, and well, it really lives up to its name. Since it started, there have been just 11 chord changes, and the next one isn't scheduled until July 2012.", "Dozens of white rabbits were apparently dumped along the side of the road Sunday night. More than 60 bunnies were scattered on the shoulder.", "It's a wonderful line I came across. If you've always done or if you always do what you've always done you'll always get what you've always got. It's a brilliant line.", "Her story has inspired others from Montana to Indiana to pay off the bills of complete strangers in these days before Christmas. Holiday shoppers who heard about the layaway santas say the sweeping acts of kindness have restored their faith in people.", "He sprang to his sleigh, to his team gave a whistle, and away they all flew like the down of a thistle, but I heard him exclaim as he drove out of sight. Happy Christmas to all, and to all a good night.", "Hey, George, you know my friend goes to a psychic. Really? Uh-huh, we should go some time. I still have to go, make an appointment.", "Sir, I beat you. Don't you remember the Ray Man spin ball? Ray, I learned to play in Korea, from Korean. You think some punk is going to actually beat me? Look, you were trying to win, you were sweating and panting. I'm a damn fine actor.", "Hey, is it cold out?", "For more than three hundred years, the power of the French king was absolute. This meant that he had the power to do anything.", "What people will do these days for their pets. A wash and a blow-dry, that goes without saying. But the demanding dog now wants a limo, along with other creature comforts at a pet hotel and day spa.", "Buckingham Palace officials are staying mum about the murder case and police are keeping many details confidential as they tried to identify the victim and figure out exactly what happened to her.", "1863. All aboard, but mind the gap, as the world's first underground passenger railway opens in London.", "Oh, why do you want to go there? I know it's had a bad press recently, but it's a place which's taken my fancy."];
 const dictionary = {"11": ["", " eleven"], "2": ["", " two"], "20": ["", "num. 二十; twenty"], "4": ["", " four"], "87": ["", " eighty-seven"], "a": ["ei", "第一个字母 A; 一个; 第一的\\r；art. [计] 累加器, 加法器, 地址, 振幅, 模拟, 区域, 面积, 汇编, 组件, 异步"], "a few": ["", "几个, 少数, 一些"], "aboard": ["ә'bɒ:d", "adv. 在船上, 在火车上, 在飞机上；prep. 在...之上"], "about": ["ә'baut", "prep. 在...周围, 大约, 有关, 关于；adv. 大约, 四处, 在附近, 周围"], "about to": ["əˈbaut tu:", " 即将，正要，刚要; 欲"], "across": ["ә'krɒs", "prep. 越过, 穿过, 与...相交叉, 在...的对面；adv. 交叉, 到另一边, 在对面, 成十字"], "after": ["'ɑ:ftә", "prep. 在...之后, 由于；conj. 在...之后"], "ago": ["ә'gәu", "adv. 以前"], "alive": ["ә'laiv", "a. 活着的, 活泼的, 敏感的, 热闹的"], "all": ["ɒ:l", "a. 所有的, 全部的, 一切的；adv. 全部, 全然"], "all out": ["", "竭尽全力"], "amusement": ["ә'mju:zmәnt", "n. 兴味, 娱乐, 消遣；[法] 娱乐, 娱乐活动"], "an": ["æn", "art. 一"], "and": ["ænd", "conj. 和, 与；[计] 与"], "another": ["ә'nʌðә", "a. 另外的, 再一的, 不同的；pron. 又一个, 另一个, 类似的另一个"], "are": ["ɑ:", "be的现在时复数或第二人称单数"], "asia": ["'eiʒә", "n. 亚洲"], "asian": ["'eiʃәn", "n. 亚洲人；a. 亚洲的, 亚洲人的"], "ass": ["æs", "n. 驴, 傻瓜, 笨蛋, 屁股；[计] 模拟仿真系统"], "at": ["æt", "prep. 在, 向, 对；[计] 地址转换器, 异常传输, 自动订票"], "at least": ["", "至少；[法] 至少"], "at the bottom": ["", "根本上,实质上,实际上"], "australia": ["ɒ'streiljә", "n. 澳洲, 澳大利亚"], "average": ["'ævәridʒ", "n. 平均, 平均数, 一般水平, 海损；a. 平均的, 中等的, 平常的"], "bank": ["bæŋk", "n. 银行, 堤, 岸；[医] 库"], "battered": ["'bætәd", "a. 磨损的；弄垮的；破旧的；受到虐待的"], "bay": ["bei", "n. 海湾, 狗吠声, 月桂；vt. 吠, 使走投无路"], "be": ["bi:", "v. 是, 表示, 在；[计] 后端, 总线允许"], "been": ["bi:n", "be的过去分词"], "behalf": ["bɪˈhɑːf", "n. 利益；on behalf of 代表"], "being": ["'bi:iŋ", "n. 存在, 性质, 生命, 人, 生物, be的现在分词"], "billions": ["'bɪljənz", "n. 十亿（billion的复数形式）"], "born": ["bɒ:n", "a. 天生的；bear的过去分词"], "born in": ["bɔ:n in", " 出生于; 生来就有…的（才能）"], "bottom": ["'bɒtәm", "n. 底部；a. 底部的"], "breathing": ["'bri:ðiŋ", "n. 呼吸, 瞬间, 微风；a. 呼吸的, 逼真的"], "bubblegum": ["ˈbʌblgʌm", " \u003c美俚>泡泡糖摇滚舞曲"], "buchholz": ["", " [人名] 巴克霍尔兹; [地名] [德国] 布赫霍尔茨"], "but": ["bʌt", "prep. 除了；conj. 但是"], "by": ["bai", "prep. 被, 经, 由, 在...之旁；adv. 经过, 在近处"], "calcutta": ["kæl'kʌtә", "n. 加尔各答"], "can't": ["kɑ:nt", "vi. 不能"], "carried": ["'kærid", "a. 入神的；被运的；忘我的"], "cats": ["", "abbr. 高级电视研究中心（Centre for Advanced Television Studies）；计算机自动测试系统（Computer Automated Test System）；通信和跟踪系统（Communications and Tracking System）；综合分析试验系统（Comprehensive Analytical Test System）"], "changes": ["", "n. 变化, 改变（change的复数）"], "chew": ["tʃu:", "vt. 咀嚼, 嚼碎；vi. 咀嚼, 细想"], "city": ["'siti", "n. 城市, 市；[法] 都市, 城市, 市"], "clearly": ["'kliәli", "adv. 清楚地"], "come": ["kʌm", "vi. 过来, 来, 到达, 出现, 开始；interj. 喂"], "come here": ["", "v. 来这里"], "concentrate": ["'kɒnsәntreit", "n. 浓缩, 精选；v. 集中, 专心"], "cost": ["kɒst", "n. 代价, 价值, 费用；vi. 花费"], "crashed": ["kræʃt", "a. 失事的"], "creator": ["kri:'eitә(r)", "n. 上帝, 创造者, 创作者"], "days": ["deiz", "n. 一生, 时期；adv. 每天, 在白天"], "debris": ["'deibri:", "n. 碎片, 残骸；[医] 碎屑"], "dies": ["'daii:z", "v. 死亡；凋谢；消失（动词die的第三人称单数形式）"], "discovery": ["dis'kʌvәri", "n. 发现, 被发现的事物；[法] 要求告知, 发现, 发觉"], "discuss": ["dis'kʌs", "vt. 讨论, 论述；[医] 讨论, 辩论"], "discuss with": ["disˈkʌs wið", " 与…讨论（某题目）; 咨"], "do": ["du:", "v. 做, 进行, 完成"], "do something": ["", "做就对了（歌曲名）"], "don't": ["dәunt", "(= do not)不要；n. 禁忌"], "doubleheader": ["", "n. 双车头火车"], "earth": ["ә:θ", "n. 地球, 泥土, 世界, 尘世；vt. 埋入土中, 赶入洞内"], "ever": ["'evә", "adv. 曾经, 究竟, 永远"], "every": ["'evri", "a. 每一, 所有的"], "fall": ["fɒ:l", "n. 落下, 瀑布, 采伐量, 下降, 落差, 降低, 堕落, 秋天；vi. 倒下, 落下, 来临, 失守, 阵亡, 下跌, 减弱, 倾斜, 垮台, 轮到, 变成, 降低"], "fall to": ["", "着手干, 开始进食"], "ferris": ["'feris", "n. 费理斯（男子名）"], "ferris wheel": ["'feris", "弗累斯大转轮,大观览车"], "festival": ["'festәvәl", "a. 节日的, 喜庆的, 快乐的；n. 节日, 庆祝, 欢宴"], "few": ["fju:", "a. 很少的, 不多的, 少数的；n. 少数"], "five": ["faiv", "num. 五, 五个"], "flooded": ["", "a. 洪水浸没的；浸没的, 淹没的；灌溉；充斥"], "for": ["fɒ:", "prep. 为, 因为, 至于；conj. 因为"], "found": ["faund", "vt. 建立, 创立, 铸造；find的过去式和过去分词"], "frantic": ["'fræntik", "a. 狂乱的, 疯狂的"], "frog": ["frɒg", "n. 青蛙；[医] 蛙, 马蹄叉"], "from": ["frɒm", "prep. 从, 来自, 根据"], "german": ["'dʒә:mәn", "n. 德国人, 德语；a. 德国的, 德国人的, 德国语的, 同父母的"], "get": ["get", "vt. 得到, 获得, 变成, 使得, 收获, 接通, 抓住, 染上；vi. 到达, 成为, 变得"], "get going": ["", "开始, 开始谈话"], "get up": ["", "(使)起床, (使)起立, (使)爬上"], "goal": ["gәul", "n. 目标, 终点, 得分, 球门, 守门员；vi. 攻门, 射门得分"], "going": ["'gәuiŋ", "n. 去, 离去, 工作情况, 地面状况, 行为；a. 进行中的, 流行的, 成功的, 现存的"], "got": ["gɒt", "get的过去式和过去分词；[化] 谷草转氨酶; 谷氨酸草酰乙酸转氨酶"], "grandpa": ["'^rænpɑ:, '^rændpɑ:", "爷爷, 老太爷, 外公"], "great": ["greit", "a. 大的, 非常的, 主要的, 重大的, 崇高的, 伟大的；adv. 顺利地, 得意地"], "greenville": ["'ɡri:nvil", "n. 格林维尔（美国城市）"], "has": ["hæz", "have的第三人称单数现在式"], "has been": ["hæz bɪn", " 已经"], "have": ["hæv", "vt. 有, 怀有, 拿, 进行；aux. 已经"], "he": ["hi:", "pron. 他；n. 男孩, 男人, 雄性动物"], "he's": ["", "他是, 他有"], "henson": ["", "亨森（英格兰人姓氏）"], "her": ["hә:", "pron. 她的, 她"], "here": ["hiә", "adv. 在这里, 此时, 这里；n. 这里"], "here to": ["", "到这里, 至此, 对于这个"], "hit": ["hit", "n. 打击, 打, 冲撞, 讽刺；vt. 打, 打击, 碰撞, 打中, 袭击, 偶然碰上"], "hurt": ["hә:t", "n. 伤害, 创伤, 损害；v. 伤害, (使)伤心, 危害, 刺痛"], "i": ["ai", "pron. 我；[计] 电流, 中断, 指令, 指示符"], "i'm": ["aɪm", "abbr. 我是（缩写）"], "identical": ["ai'dentikәl", "a. 同一的, 恒等的, 完全相同的；[医] 同一的, 同等的"], "if": ["if", "conj. 如果, 是否, 无论何时, 假设, 即使；n. 条件"], "impossible": ["im'pɒsәbl", "a. 不可能的, 难以置信的, 令人无法忍受的"], "in": ["in", "prep. 在...期间, 在...之内, 处于...之中, 从事于, 按照, 穿着；adv. 进入, 朝里, 在里面, 在屋里"], "in the past": ["", "在过去"], "india": ["'indjә", "n. 印度"], "into": ["'intu:", "prep. 进入...之内, 朝..., 深入...之中, 成为...状况"], "is": ["iz", "be的现在式第三人称；[计] 加下标次序, 信息系统, 国际标准, 中间系统"], "it": ["it", "pron. 它；[计] 信息论, 输入终端, 智能终端, 内捕获"], "it's": ["its", "it is的缩写, it has的缩写"], "its": ["its", "pron. 它的"], "jerry": ["'dʒeri", "a. 草率的, 偷工减料的；[经] 偷工减料的, 工程粗略的"], "jim": ["dʒim", "n. 吉姆（人名）"], "jim henson": ["", "[网络] 汉森；吉姆韩森；亨森"], "just": ["dʒʌst", "a. 正直的, 合理的, 正确的, 应得的；adv. 刚刚, 正好, 仅仅"], "kermit": ["", "[计] Kermit协议"], "kick": ["kik", "n. 踢, 反冲, 后座力, 凹底；vi. 踢, 反抗, 反冲"], "kick ass": ["kik æs", " 很棒; 很厉害; 很拽; 了不起"], "kids": ["", "n. 小山羊；儿童（kid的复数）"], "knows": ["", "v. 知道（know的第三人称单数形式）"], "late": ["leit", "a. 迟的, 晚的, 已故的；adv. 很晚, 很迟, 晚"], "learned": ["'lә:nid", "a. 有学问的, 学术上的；learn的过去式和过去分词"], "least": ["li:st", "n. 最少, 最小, 最小限度；a. 最少的, 最小的"], "leaves": ["li:vz", "pl. 树叶, 花瓣"], "let": ["let", "vt. 让, 假设, 出租, 排放, 妨碍；vi. 出租, 被承包"], "life": ["laif", "n. 生活, 生命, 人生, 世事, 生物, 寿命, 一生, 生命力, 灵魂, 无期徒刑；[医] 生活, 生存, 生命, 寿命"], "live": ["liv.laiv", "a. 活的, 生动的, 精力充沛的, 实况转播的；vi. 活, 生存, 居住"], "lives": ["laivz", "life的复数"], "lofty": ["'lɒfti", "a. 高的, 傲慢的, 崇高的, 高级的, 玄虚的"], "man": ["mæn", "n. 男人, 人类, 人；vt. 为...配备人手, 操纵, 使振奋"], "mississippi": [".misi'sipi", "n. 密西西比河, 密西西比州"], "moment": ["'mәumәnt", "n. 片刻, 瞬间, 重要, 阶段, 力矩；[医] 片刻, 瞬间, 时机, 因素, 矩"], "mosquitoes": ["", "蚊子"], "most": ["mәust", "n. 最多, 最大；a. 大多数的, 几乎全部的, 最多的"], "mother": ["'mʌðә", "n. 母亲, 修女院长；vt. 产生, 照看, 收养"], "mother teresa": ["ˈmʌðə təˈriːzə", "专名 特蕾莎修女"], "muppets": ["", "(muppet 的复数) n.提线木偶"], "native": ["'neitiv", "n. 本地人, 土产, 当地人；a. 本国的, 与生俱来的, 自然的"], "never": ["'nevә", "adv. 从不, 决不, 不曾；[法] 永不, 决不, 从来没有"], "new": ["nju:", "a. 新的, 陌生的, 最近的, 不熟悉的；[法] 新发现的, 新的, 重新开始的"], "new york": ["'nju: 'jɔ:k", "纽约"], "new york city": ["", "纽约市（美国一座城市）"], "nine": ["nain", "num. 九, 九个"], "no": ["nәu", "n. 不, 拒绝, 否决票；a. 没有, 不是, 绝非"], "no one": ["nəu wʌn", "n. 没有人"], "nobel": ["'nәubel", "n. 诺贝尔"], "nobody": ["'nәubɒdi", "n. 小人物, 无名小卒；pron. 无人, 没有人"], "nor": ["nɒ:", "conj. 也不, 也没有；[计] 或非"], "not": ["nɒt", "adv. 不, 非, 未；[计] 非"], "now": ["nau", "adv. 现在, 刚才, 目前；n. 现在"], "o'clock": ["ә'klɔk", "n. ...点钟, 钟头"], "of": ["ɒv", "prep. 的, 属于"], "often": ["'ɒ:fn", "adv. 时常, 常常"], "old": ["әuld", "n. 以前, 往昔；a. 老的, 旧的, 古老的, 年长的, 老练的"], "on": ["ɒn", "prep. 在...之上；adv. ...上去"], "on average": ["ɔn ˈævəridʒ", " 平均起来"], "on behalf of": ["ɒn bɪˈhɑːf əv", "prep. 代表；为了……的利益"], "one": ["wʌn", "n. 一(个)；pron. 一, 任何人"], "one of": ["wʌn ɔv", " 其中之一"], "out": ["aut", "a. 外面的, 熄灭的, 结束的；adv. 在外, 熄灭, 出现"], "out of": ["", "在...外, 离开..., 从...里面, 出于, 由于, 因为, 缺乏, 没有, 放弃, 丧失"], "pacing": ["", "[计] 调步, 匀速"], "past": ["pɑ:st", "n. 过去, 昔时, 往事, 早年经历, 过去时；a. 过去的, 结束的, 卸任的, 过去时的"], "peace": ["pi:s", "n. 和平, 和约, 治安, 和睦, 安宁, 静寂；vi. 安静下来, 不作声"], "people": ["'pi:pl", "n. 人, 人民, 民族, 平民；vt. 使住满人, 居住于"], "philippines": ["'filipi:nz", "n. 菲律宾"], "piercings": ["", "(piercing 的复数) a. 尖厉的, 刺耳的, 刺骨的, 刺穿的, 敏锐的, 彻骨的, 辛辣的, 讽刺的；[化] 冲孔"], "plane": ["plein", "n. 平面, 扁平物, 机翼, 飞机, 水准, 地位；a. 平的, 平面的"], "politics": ["'pɒlitiks", "n. 政治, 政治学, 政见, 政治活动；[法] 政治, 政治学, 政纲"], "poor": ["pʊə(r)", "adj. 贫穷的；the poor 穷人"], "prime": ["praim", "n. 最佳部分, 初期, 全盛期；a. 主要的, 最初的, 根本的"], "prize": ["praiz", "n. 奖赏, 奖金, 奖品, 战利品, 捕获；a. 得奖的"], "probably": ["'prɒbәbli", "adv. 大概, 或许"], "pumpkin": ["'pʌmpkin", "n. 南瓜"], "ravine": ["rә'vi:n", "n. 峡谷, 冲沟, 溪谷"], "rays": ["", "n. 射线；[俚]日光浴；光线（ray的复数）"], "received": ["rɪˈsiːvd", "v. 获得；收到（receive 的过去式）"], "religion": ["ri'lidʒәn", "n. 宗教, 信仰；[法] 宗教, 宗教信仰, 信仰"], "reputedly": ["ri'pju:tidli", "adv. 据说, 根据风评"], "ride": ["raid", "n. 骑马, 乘坐, 乘车, 搭便车；vt. 骑, 乘坐, 压迫, 控制"], "rogue": ["rәug", "n. 恶棍, 流氓, 小淘气；vt. 欺骗"], "rolf": ["rɔlf", "vt. 对…进行罗尔夫氏按摩；把…呕吐出"], "rural": ["'ruәrәl", "a. 乡下的, 田园的, 乡村风味的；[法] 农村的, 乡村的, 有关农业的"], "satellite": ["'sætlait", "n. 人造卫星；[医] 伴行静脉, 陪静脉, 陪病部, 随体, 卫星"], "saturday": ["'sætәdi", "n. 星期六"], "scene": ["si:n", "n. 场, 情景, 镜头, 发生地点, 道具, 布景, 景色；[化] 现场"], "scores": ["skɔ:z", "n. 大量, 众多; 二十( score的名词复数 ); （游戏或比赛中的）得分; 大量; 百分数"], "second": ["'sekәnd", "n. 秒, 瞬间, 第二名, 支持者, 助手；a. 第二的, 其次的, 次要的, 附加的, 辅助的"], "seconds": ["", "n. 次级品, 二等品"], "secret": ["'si:krit", "n. 秘密, 机密, 秘诀, 秘方；a. 秘密的, 极机密的, 隐蔽的, 暗中的, 神秘的, 偏僻的"], "sesame": ["'sesәmi", "n. 芝麻；[医] 芝麻, 脂麻, 胡麻"], "sesame street": ["", "芝麻街（幼儿教育电视节目）"], "she": ["ʃi:", "pron. 她"], "shuttle": ["'ʃʌtl", "n. 穿梭, 梭子, 往返移动之物；v. (使)穿梭移动, 往返运送"], "six": ["siks", "num. 六, 六个"], "soaked": ["", "a. 湿透的"], "somebody": ["'sʌmbɒdi", "n. 了不起的人, 大人物；pron. 有人, 某人"], "somehow": ["'sʌmhau", "adv. 不知何故"], "something": ["'sʌmθiŋ", "pron. 某事, 某物"], "southeast": ["sauθ'i:st", "n. 东南, 东南地区；a. 东南的, 向东南的, 来自东南的"], "southeast asia": ["", "东南亚"], "southeastern": ["sauθ'i:stәn", "a. 东南方的"], "southeastern united states": ["", "[网络] 美国东南部"], "space": ["speis", "n. 位置, 空间, 距离, 太空, 空白, 间隔, (期刊等的)篇幅；vt. 隔开, 分隔"], "spend": ["spend", "vt. 花费, 浪费, 度过, 消耗, 消磨；vi. 花费, 用尽"], "spread": ["spred", "n. 传播, 散布, 伸展；a. 双唇展开的, 伸展的"], "spun": ["spʌn", "a. 纺成的；spin的过去式和过去分词"], "states": ["", "n. 美国"], "street": ["stri:t", "n. 街道, 马路, 街区；a. 街道的"], "stuck": ["stʌk", "stick的过去式和过去分词"], "swept": ["swept", "sweep的过去式和过去分词"], "tampa": ["'tæmpә", "n. 坦帕市（美国佛罗里达州西部港市）"], "tampa bay": ["", "[网络] 坦帕湾；美国佛罗里达州坦帕湾；佛州坦帕湾"], "tell": ["tel", "vt. 告诉, 说, 吩咐, 断定, 知道；vi. 讲述, 泄密, 告发, 表明"], "teresa": ["tә'ri:zә", "n. 特里萨（女名）"], "that": ["ðæt", "a. 那, 那个；conj. 以致, 因为"], "the": ["ðә", "art. 那"], "the tropics": ["", "热带"], "their": ["ðєә", "pron. 他们的"], "them": ["ðem", "pron. 他们, 她们, 它们"], "there": ["ðєә", "adv. 在那里"], "there are": ["", "有…,存在着…"], "they": ["ðei", "pron. 他们, 它们"], "they've": ["ðeɪv", "abbr. they have 他们曾经"], "things": ["", "n. 所有物, 财产, 用具, 用品, 局面, 形势, 情况；[法] 物"], "thought": ["θɒ:t", "n. 想法, 思想, 思维, 关心, 挂念；think的过去式和过去分词"], "three": ["θri:", "num. 三, 三个"], "tiger": ["'taigә", "n. 老虎, 虎, 凶暴的人"], "time": ["taim", "n. 时间, 时侯, 时机, 时期, 期限, 次数, 节拍, 暂停, 规定时间；vt. 测定...的时间, 记录...的时间, 计时, 定时"], "to": ["tu:", "prep. 到, 向, 趋于；adv. 向前"], "to be": ["", "存在"], "too": ["tu:", "adv. 也, 非常, 太"], "too late": ["tu: leit", " 客来扫地"], "trader": ["'treidә", "n. 商人, 商船；[经] 交易者, 商船"], "tropics": ["", "n. 热带地区"], "typhoon": ["tai'fu:n", "n. 台风"], "ultralight": [",ʌltrә'lait, 'ʌltrәlait", "a. 超轻型的"], "unable": ["ʌn'eibl", "a. 不能的, 不会的；[法] 无能力的, 无资格的, 没有办法的"], "united": ["ju:'naitid", "a. 联合的, 团结的, 一致的, 和睦的；[法] 联合的, 统一的, 一致的"], "united states": ["", "美国, 合众国"], "up": ["ʌp", "a. 向上的, 起床的, 涨的；adv. 向上, 上涨"], "useless": ["'ju:slis", "a. 无用的, 无效的, 无益的；[机] 无用, 无价值, 无效"], "wanted": ["'wɔntid. 'wɔ:n-", "a. 被通缉的"], "was": ["wɒz", "be的过去式"], "wednesday": ["'wenzdi", "n. 星期三"], "week": ["wi:k", "n. 星期, 周"], "were": ["wә:", "be的过去式"], "what": ["hwɒt", "pron. 什么；interj. 怎么, 多么"], "wheel": ["hwi:l", "n. 轮子, 车轮, 轮, 方向盘, 旋转, 机构, 重要人物；vt. 使旋转, 转动, 使转向"], "where": ["hwєә", "adv. 在哪里；pron. 哪里"], "who": ["hu:", "pron. 谁"], "will": ["wil", "n. 意志, 决心, 意愿, 意向, 干劲, 遗嘱；vt. 用意志的力量驱使, 决意, 愿意, 立遗嘱"], "with": ["wið", "prep. 和...在一起, 以, 由于"], "work": ["wә:k", "n. 工作, 劳动, 职业, 行为, 功, 作品, 成果, 产品, 工程；vi. 工作, 劳动, 做, 运转, 起作用, 被加工"], "work on": ["", "继续工作, 设法说服, 影响"], "years": ["", "n. 年代；岁月；年；年龄"], "years ago": ["", "多年前"], "yet": ["jet", "adv. 还, 尚, 仍然, 已经, 然而；conj. 然而"], "york": ["jɔ:k", "n. 约克郡；约克王朝"], "you": ["ju:", "pron. 你, 你们"], "zoned": ["zәund", "a. 佩带象征处女的环带的, 划成区带的, 处女(般)的"], "zoned out": ["zəʊnd aʊt", "phr. 走神；心不在焉"], "rogue trader": ["rəʊɡ ˈtreɪdə(r)", "n. 违规交易员"], "day-night doubleheader": ["ˈdeɪ naɪt ˌdʌbəlˈhedə(r)", "n. 同一天分别在白天和晚上举行的两场比赛"], "past their prime": ["pɑːst ðeə praɪm", "phr. 已过巅峰时期"], "spun up": ["spʌn ʌp", "phr. 变得兴奋或躁动"], "nobel peace prize": ["nəʊˌbel ˈpiːs praɪz", "n. 诺贝尔和平奖"], "30": ["", " thirty"], "49": ["", " forty-nine"], "60": ["", " sixty"], "a good": ["", "相当,足足"], "a little": ["", "一些, 一点点, 一点儿, 稍微, 些许"], "a little bit": ["", "有点,些许"], "absolute": ["'æbsәlu:t", "a. 绝对的, 专制的, 完全的, 独立的；n. 绝对事物"], "accused": ["ә'kju:zd", "n. 被告"], "actor": ["'æktә", "n. 男演员, 行动者；[医] 作用物, 反应物"], "acts": ["", "abbr. 声控遥测系统（Acoustic Control and Telemetry System）；声控制与遥测系统（Acoustic Control and Telemetry System）"], "actually": ["'æktʃuәli", "adv. 事实上, 竟然, 如今, 现在"], "adams": ["'ædәmz", "[计] 先进数据管理系统"], "against": ["ә'geinst", "prep. 反对, 对着, 倚靠"], "all aboard": ["", "请上船(车、飞机)"], "alleged": ["ә'ledʒd", "a. 被断言的, 所谓的；[法] 提出而尚未证实的, 声称的, 宣称的"], "along": ["ә'lɒŋ", "adv. 平行地, 向前；prep. 沿着"], "along with": ["", "与…一道,与…一起,连同…"], "always": ["'ɒ:lweiz", "adv. 总是, 始终"], "and that": ["", "而且"], "anything": ["'eniθiŋ", "pron. 任何事"], "apparently": ["ә'pærәntli", "adv. 表面上, 清楚地, 显然地"], "appointment": ["ә'pɒintmәnt", "n. 约会, 委任的职位, 委派；[经] 任命, 派, 指定"], "area": ["'єәriә", "n. 区域, 面积, 范围, 空地；[计] 区域"], "as": ["æz", "adv. 同样地, 例如；prep. 做为, 当作"], "as usual": ["", "照常"], "at the start": ["æt ðə stɑ:t", " 开始, 起初"], "attraction": ["ә'trækʃәn", "n. 吸引, 吸引人的事物, 吸引力；[医] 吸引"], "away": ["ә'wei", "adv. 离去"], "bad": ["bæd", "a. 坏的；n. 坏"], "ball": ["bɒ:l", "n. 球, 舞会, 球状物；v. 捏成球形"], "beat": ["bi:t", "n. 心跳(声), 打, 敲打声, 拍子；v. 打, 拍打, 打败"], "because": ["bi'kɒ:z", "conj. 因为"], "before": ["bi'fɒ:", "prep. 在...之前；conj. 在...之前"], "big": ["big", "a. 大的, 重要的；adv. 大量地"], "bills": ["", "n. 账单；议案（bill的复数）"], "bit": ["bit", "n. 少量, 马嚼子, 辅币；vt. 给马上嚼子, 控制"], "blow-dry": ["ˈbləʊˌdraɪ", "vt. 用吹风机吹干（头发）；vi. 用电吹风器将头发吹干"], "boat": ["bәut", "n. 船；vi. 乘船"], "book": ["buk", "n. 书, 书籍, 帐簿, 名册, 工作簿；v. 登记, 预订"], "bound": ["baund", "n. 跃, 回跳, 范围, 边界；a. 受约束的, 装有封面的, 有义务的, 关联的, 被束缚的, 准备去...的, 便秘的"], "bound for": ["baund fɔ:", " 驶往"], "breed": ["bri:d", "n. 种类, 品种；v. 养育, 引起, 饲养, 繁殖"], "brilliant": ["'briljәnt", "a. 光辉的, 灿烂的, 有才气的；[机] 亮的"], "britain": ["'britәn", "n. 英国"], "broccoli": ["'brɒkәli", "n. 花椰菜"], "broken": ["'brәukәn", "a. 坏掉的, 打破的, 断掉的；break的过去分词"], "buckingham": ["'bʌkiŋәm", "白金汉郡[英国英格兰郡名]"], "buckingham palace": ["", "白金汉宫（英国皇宫）"], "bunnies": ["ˈbʌniz", "n. 兔子( bunny的复数形式 )"], "busy": ["'bizi", "a. 忙碌的, 热闹的, 没空的；vt. 使忙"], "by boat": ["", "乘船"], "by the book": ["", "按常规"], "came": ["keim", "come的过去式"], "camp": ["kæmp", "n. 露营, 帐篷；vi. 露营, 扎营"], "can": ["kæn", "vt. 装罐；n. 罐头, 容器"], "cancer": ["'kænsә", "n. 癌, 恶性肿瘤；[医] 癌"], "case": ["keis", "n. 情形, 情况, 箱, 容器, 事实, 病例, 案例, 框子；vt. 装箱, 包盖"], "chairs": ["", "n. 安乐椅；餐椅；椅子（chair的复数）"], "cheating": ["'tʃi:tiŋ", "[经] 行骗"], "chord": ["kɒ:d", "n. 弦, 和音；[医] 索, 带"], "christmas": ["'krismәs", "n. 圣诞节"], "church": ["tʃә:tʃ", "n. 教堂, 礼拜, 教会；vt. 使人接受宗教仪式"], "citing": ["", "n. 引用, 引证；举例"], "cold": ["kәuld", "n. 感冒, 寒冷；a. 寒冷的, 冷淡的, 冷静的"], "college": ["'kɒlidʒ", "n. 学院, 大学, 学会"], "college student": ["ˈkɔlidʒ ˈstju:dənt", " 大学生"], "comes": ["'kɔmis", "v. 来自；从…来（come的三单形式）"], "comforts": ["ˈkʌmfəts", "n. 安慰( comfort的名词复数 ); 舒适; 使人舒服的事物; 给予援助或安慰的人或事；v. 安慰, 使舒适( comfort的第三人称单数 )"], "complete": ["kәm'pli:t", "a. 完全的, 十足的, 完成的；vt. 完成, 完工, 使圆满"], "completed": ["", "a. 完整的；完全的"], "conditions": ["", "n. 形势, 情况, 环境"], "confidential": [".kɒnfi'denʃәl", "a. 机密的, 获他人信赖的, 易于信任他人的；[经] 秘密件"], "confused": ["kәn'fju:zd", "a. 困惑的, 混乱的"], "cool": ["ku:l", "n. 凉爽, 凉爽的空气；a. 凉爽的, 冷淡的, 冷静的"], "costumes": ["", "n. 服装（costume的复数形式）"], "could": ["kud", "aux. 可以, 能"], "creature": ["'kri:tʃә", "n. 人, 动物, 创造物, 生物"], "creature comforts": ["", "n. 衣食"], "cute": ["kju:t", "a. 可爱的, 聪明的, 伶俐的；[医] 品他病"], "damn": ["dæm", "n. 一点, 诅咒, 丝毫；interj. 该死, 该死的"], "day": ["dei", "n. 天, 日子, 白天, 工作日；[医] 日(一昼夜), 昼, 白天"], "dealers": ["", "n. 交易商；经销商；商人们（dealer的复数）"], "decades": ["ˈdekeidz", "n. 十年, 十年间( decade的复数形式 )"], "decommission": [".di:kә'miʃәn", "vt. 使退役"], "degrees": ["", "n. 角度, 学历；度数（degree的复数）"], "demanding": ["di'mɑ:ndiŋ", "a. 要求高的, 费力的"], "details": ["", "n. 详细资料；细节（detail的复数）"], "developed": ["di'velәpid", "a. 发达的（国家或地区）；成熟的"], "didn't": ["ˈdɪdnt", "abbr. did not 没有"], "difficult": ["'difikәlt", "a. 困难的"], "disease": ["di'zi:z", "n. 疾病, 弊病；[医] [疾]病"], "dog": ["dɒg", "n. 狗, 坏蛋；vt. 跟踪, 尾随"], "done": ["dʌn", "a. 完成了的, 好了的；do的过去分词"], "down": ["daun", "a. 向下的；adv. 下, 下去, 降下"], "dozens": ["", "n. 几十, 许多"], "dozens of": ["", "几十个,数十个;许多…"], "dread": ["dred", "n. 恐惧, 可怕的人(或事)；a. 可怕的, 可怖的"], "driveway": ["'draivwei", "n. 车道"], "drove": ["drәuv", "n. 畜群；drive的过去式"], "drug": ["drʌg", "n. 药, 麻药, 麻醉药；vi. 吸毒"], "dumped": ["", "a. 废弃的；被甩了的"], "eastbound": ["'i:stbaund", "a. 往东的, 向东旅行的"], "entrance": ["'entrәns", "n. 入口, 进入点, 入场, 入学, 进入, 开始(阶段), 就任；vt. 使出神, 使入迷"], "entrance exam": ["", "入学考试"], "especially": ["i'speʃәli", "adv. 尤其, 特别, 格外"], "even": ["'i:vәn", "a. 平坦的, 相等的, 连贯的, 均等的, 公平的, 偶数的, 平均的, 平衡的, 恰好的；vt. 使平坦, 使相等"], "exactly": ["i^'zæktli", "adv. 确切地, 精确地, 恰好, 完全地, 确实, 恰恰正是, 确实如此"], "exam": ["ig'zæm", "n. 考试, 测验"], "exclaim": ["iks'kleim", "v. 大叫, 呼喊, 大声叫"], "expected": ["", "a. 预期的；预料的"], "facility": ["fә'siliti", "n. 容易, 灵巧, 设备；[计] 设施; 设备; 装备"], "faith": ["feiθ", "n. 信心, 信任, 忠实, 保证；[法] 信任, 信仰, 信念"], "family": ["'fæmәli", "n. 家庭, 家人, 族；a. 家庭的"], "fancy": ["'fænsi", "n. 想象力, 幻想, 喜好；a. 想象的, 精美的, 新奇的, 奇特的, 高价的, 特级的"], "father": ["'fɑ:ðә", "n. 父亲, 祖先, 长辈, 神父, 创始者；vt. 当...的父亲, 保护, 创作, 发明, 培养"], "fellow": ["'felәu", "n. 男人, 朋友, 同事；a. 同伴的, 同事的, 同道的"], "figure": ["'figә", "n. 数字, 价格, 图形, 形状；vt. 描绘, 表示, 演算, 认为"], "figure out": ["", "合计为, 计算出, 明白"], "fine": ["fain", "n. 罚款, 罚金, 晴天, 精细；a. 好的, 晴朗的, 健康的, 细小的, 精细的"], "first": ["fә:st", "adv. 首先, 第一, 优先；a. 第一的"], "flee": ["fli:", "vt. 逃避, 逃跑, 逃走；vi. 逃, 消失"], "flew": ["flu:", "fly的过去式"], "floodlights": ["ˈflʌdˌlaɪts", "n. 泛光灯( floodlight的名词复数 )；v. 泛光灯( floodlight的第三人称单数 )"], "forced": ["fɒ:st", "a. 被迫的, 强迫的, 用力的；[法] 强制的, 法定的, 强迫的"], "forever": ["fә'revә", "adv. 永远"], "forward": ["'fɒ:wәd", "a. 向前的, 早的, 迅速的, 在前的, 进步的；vt. 促进...的生长, 转寄, 运送"], "french": ["frentʃ", "n. 法国人, 法文, 法式；a. 法国的, 法国人的, 法语的"], "fridges": ["fridʒz", "n. 冰箱( fridge的复数形式 )"], "friend": ["frend", "n. 朋友, 支持者, 赞助者；[法] 朋友, 友人, 赞助者"], "fun": ["fʌn", "n. 乐趣, 玩笑, 娱乐；vi. 开玩笑"], "game": ["geim", "n. 比赛, 玩耍, 比分, 得胜, 比赛规则, 策略, 游戏, 野味；vi. 赌博"], "gap": ["gæp", "n. 缝隙, 缺口, 间断, 间距, 通用汇编程序；vt. 打开缺口, 造成缝隙"], "gave": ["geiv", "give的过去式"], "gear": ["giә", "n. 齿轮, 工具；vt. 以齿轮连起, 开动, 使适应, 安排"], "george": ["dʒɔ:dʒ", "n. 乔治（男子名）；自动操纵装置；英国最高勋爵勋章上的圣乔治诛龙图"], "germany": ["'dʒә:mәni", "n. 德国"], "get into": ["", "进入, 陷入, 穿上"], "glass": ["glɑ:s", "n. 玻璃, 玻璃杯, 透镜；vt. 装玻璃于, 反射, 反映"], "go": ["gou", "vi. 去, 走, 达到, 运转, 查阅, 消失, 结束, 放弃, 花费, 流传, 趋于, 打算, 剩下；vt. 以...打赌, 对付, 忍受, 出产, 为被捕者出(保释金)"], "go some": ["", "做了不少, 得了不少"], "go there": ["", "去那里"], "goes": ["ɡәus", "v. 前进；行走（go的第三人称单数形式）"], "going to": ["", "将要"], "gone": ["gɒn", "a. 离去的, 死去的, 用完的；go的过去分词"], "good": ["gud", "n. 善行, 好处, 利益；a. 好的, 优良的, 上等的, 愉快的, 有益的, 好心的, 慈善的, 虔诚的"], "good night": ["", "晚安, 再见"], "gooey": ["'gu:i", "a. 胶粘的, 自作多情的；n. 胶粘物, 性格软弱的人"], "government": ["'gʌvәnmәnt", "n. 政府, 内阁；[经] 政府, 政治, 政体"], "green": ["gri:n", "n. 绿色, 绿色颜料；a. 绿色的, 未成熟的, 新鲜的, 青春的, 无经验的, 脸色发青的"], "had": ["hæd", "have的过去式和过去分词"], "half": ["hɑ:f", "n. 一半, 半场, 不完全；a. 一半的, 不完全的, 部分的, 半场的"], "happened": ["", "v. 发生（happen的过去式, 过去分词）"], "happy": ["'hæpi", "a. 快乐的, 幸福的, 愉快的, 恰当的"], "hate": ["heit", "n. 憎恨, 恨, 厌恶；vt. 憎恨, 憎恶"], "have been": ["hæv bɪn", " 已经"], "have to": ["ˈhæv tə", " 不得不, 只好; 只得; 必须; 不得已"], "heard": ["hә:d", "hear的过去式和过去分词"], "heart": ["hɑ:t", "n. 心, 心脏, 中心, 内心, 感情, 精神, 心情, 宝贝儿；vt. 鼓励"], "heart disease": ["", "心脏病；[医] 心脏病"], "heidi": ["'haidi", "n. 海蒂（Adalheid的昵称）"], "hey": ["hei", "interj. 嗨"], "high": ["hai", "n. 高度, 高处；a. 高的, 高级的, 主要的, 高尚的, 高原的, 高音的, 昂贵的, 傲慢的"], "high school": ["", "中学"], "him": ["him", "pron. 他"], "his": ["hiz", "pron. 他的；[化] 组氨酸"], "holiday": ["'hɒlәdi", "n. 假日, 假期, 节日；vi. 度假"], "hotel": ["hәu'tel", "n. 旅馆, 客栈"], "hundred": ["'hʌndrәd", "n. 百, 百个东西；num. 百, 百个"], "i know": ["", "我知道"], "identify": ["ai'dentifai", "vt. 识别, 认为...等同于, 确定, 使参与；vi. 一致, 认同"], "in tears": ["", "流着泪"], "incidents": ["'ɪnsɪdənts", "n. 发生的事( incident的复数形式 ); 小插曲; 敌对行动; 骚乱"], "indiana": [".indi'ænә", "n. 印地安那州"], "inspired": ["in'spaiәd", "a. 得到灵感的, 有灵感的, 官方授意的"], "instead": ["in'sted", "adv. 作为替代, 反而"], "instead of": ["", "代替"], "intercepted": ["ˌɪntəˈseptid", "v. 拦截( intercept的过去式和过去分词 ); 截住; 截击; 拦阻"], "island": ["'ailәnd", "n. 岛, 岛屿, 孤立地区, 安全岛；vt. 使成岛状, 孤立"], "isn't": ["'iznt", "(=is not)不是"], "items": ["", "n. 项目；名目；所有物品（item的复数形式）"], "july": ["dʒu:'lai", "n. 七月"], "keeping": ["'ki:piŋ", "n. 保管, 供养, 一致；[法] 保管, 保护, 管理"], "kind": ["kaind", "n. 种类, 性质, 方式；a. 亲切的, 仁慈的, 和蔼的"], "kind of": ["kaind ɔv", " \u003c口>稍微, 有点儿, 有几分"], "kindness": ["'kaindnis", "n. 仁慈, 亲切, 和蔼"], "kinds": ["", "n. 种类（kind的复数形式）"], "king": ["kiŋ", "n. 国王, 君主；vt. 使...成为君主"], "know": ["nәu", "v. 知道, 了解, 认识, 确信"], "korea": ["kә'riә", "n. 朝鲜, 韩国"], "korean": ["kә'riәn", "n. 朝鲜人, 朝鲜语；a. 朝鲜人的, 朝鲜语的"], "landing": ["'lændiŋ", "n. 登陆, 码头, 降落；[经] 上岸, 登陆, 降落"], "lantern": ["'læntәn", "n. 灯笼, 提灯, 航标灯；vt. 装上提灯"], "layaway": ["ˈleɪəweɪ", " 保留供将来客户付清货款的商品"], "leaking": ["'li:kiŋ", "[机] 漏, 漏泄"], "left": ["left", "a. 左边的, 左倾的, 左侧的, 左派的；adv. 在左面"], "lifting": ["'liftiŋ", "[化] 吊装; 提升"], "like": ["laik", "a. 相似的, 同样的；vt. 喜欢, 愿意, 想"], "limo": ["'limәu", "[医] 柠檬"], "line": ["lain", "n. 列, 线, 绳, 电线, 线路, 路线, 航线, 作业线, 界线, 战线, 外形, 排, 家系；vt. 排成一行, 顺...排列, 划线于, 加衬里, 使有线条, 使起皱纹"], "little": ["'litl", "n. 一点点, 少许, 一会儿, 短时间；a. 小的, 很少的, 幼小的, 琐碎的, 短暂的, 矮小的"], "located": ["", "a. 处于, 位于；坐落的"], "london": ["'lʌndәn", "n. 伦敦"], "long": ["lɒŋ", "a. 长的, 长久的, 冗长的, 做多头的；vi. 渴望, 热望, 极想"], "long island": ["", "长岛（美国纽约州东南部岛屿）"], "look": ["luk", "n. 一看, 神色, 样子, 面容；vi. 看, 注意, 朝着, 显得"], "look forward": ["luk ˈfɔ:wəd", "vt.& vi. （高兴地）盼望, 期待; [体]向前平看"], "look forward to": ["luk ˈfɔ:wəd tu:", " 期望, 盼望; 瞩望; 属望; 企"], "louis": ["'lu(:)i, 'lu(:)is", "n. 路易斯（男子名）"], "love": ["lʌv", "n. 爱, 恋爱, 爱情, 爱好, 性爱；vt. 爱, 爱好, 爱慕"], "make": ["meik", "vt. 制造, 安排, 创造, 构成, 使得, 产生, 造成, 整理, 布置, 引起, 到达, 进行；vi. 开始, 前进, 增大, 被制造, 被处理"], "make an appointment": ["", "与…约定"], "many": ["'meni", "n. 多数, 多数人；a. 许多的"], "may": ["mei", "n. 五月；aux. 愿能, 可以, 愿意"], "mayor": ["'mєә", "n. 市长；[法] 市长"], "me": ["mi:", "pron. 我"], "meant": ["ment", "mean的过去式和过去分词"], "members": ["", "n. 成员；会员（member的复数）"], "mess": ["mes", "n. 食堂, 伙食, 用膳, 一份食品, 混乱, 乱七八糟, 困境；vt. 将...弄糟, 妨碍, 使紊乱, 使就餐"], "million": ["'miljәn", "n. 百万, 无数；num. 百万"], "mind": ["maind", "n. 思想, 愿望, 智力, 记忆, 心理, 情绪, 理智, 主意, 心意；vi. 介意, 注意, 留心"], "missing": ["'misiŋ", "a. 不见的, 缺少的；[法] 行踪不明的, 失踪的, 遗失的"], "montana": ["mɒn'tænә", "n. 蒙大拿州"], "more": ["mɒ:", "n. 更多；a. 多的, 程度较大的, 更大的"], "more than": ["", "比...多, 超出预料, 很, 绰绰"], "mounds": ["maundz", "n. 土堆, 土丘( mound的名词复数 ); 一大堆"], "movies": ["'mu:vis", "n. 电影"], "mum": ["mʌm", "n. 菊花, 沉默；a. 沉默的"], "murder": ["'mә:dә", "n. 谋杀；vt. 谋杀, 损毁, 破坏"], "murder case": ["", "[法] 谋杀案"], "music": ["'mju:zik", "n. 音乐, 乐曲"], "my": ["mai", "pron. 我的；[医] 迈尔(热容单位)"], "name": ["neim", "n. 名字, 名称, 姓名, 名义, 名誉, 文件名；vt. 命名, 称呼, 任命, 提名, 列举"], "nearby": ["'niәbai", "a. 附近的, 近旁的；adv. 在附近, 近旁地"], "nerve-racking": ["", "a. 伤脑筋的"], "next": ["'nekst", "n. 下一个；a. 下一个的, 其次的, 贴近的"], "night": ["nait", "n. 夜, 夜晚, 晚上, 黑暗, 夜晚的工作；[法] 夜, 黑夜, 黑暗"], "off": ["ɒf", "a. 关着的, 不再生效的, 处于...境况的, 休假的, 空闲的；adv. 走开, ...掉, ...下, 休息, 出发, 隔断"], "officials": ["ə'fɪʃls", "n. 行政官员( official的复数形式 )"], "oh": ["әu", "interj. (表示惊讶、恐怖、赞叹)哦"], "online": ["", "[计] 联机"], "opener": ["'әupәnә", "n. 开...的人, 开局人, 开创人, 开具, 开启工具, 首项；[经] 申请开证人"], "opens": ["", "n. 打开；公开赛事；旷野（open的复数形式）"], "or": ["ɒ:", "conj. 或, 或者；[计] 或"], "ordered": ["", "a. 安排好的, 有规律的, 有条理的, 整齐的；[计] 顺序的"], "other": ["'ʌðә", "a. 其他的, 另外的, 从前的；pron. 其他的, 他人, 另外一个"], "others": ["", "pron. 其他人"], "out of sight": ["", "在看不见的地方, 极度"], "out of the way": ["", "不挡道, 不恰当, 异常, 偏僻；[法] 把...移开, 把...除掉"], "over": ["'әuvә", "adv. 结束, 越过, 从头到尾；prep. 在...之上, 遍于...之上, 越过"], "over with": ["ˈəuvə wið", " \u003c美口>（做）完"], "pain": ["pein", "n. 痛苦, 疼痛, 辛苦；vt. 使痛苦, 痛苦"], "palace": ["'pælis", "n. 宫, 宫殿, 华丽大厦"], "panting": ["'pæntiŋ", "[医] 气促, 呼吸困难"], "passenger": ["'pæsindʒә", "n. 乘客, 旅客；[经] 乘客, 旅客"], "pay": ["pei", "n. 薪资, 付款, 补偿；vt. 支付, 付清, 补偿, 偿还, 对...有利, 为...涂防水物"], "pay off": ["", "付清, 报复, 付清工资解雇, 使人得益, 取得成功；[经] 清偿(债务), 发工资, 分配盈利"], "pennsylvania": [".pensil'veinjә", "n. 宾夕法尼亚"], "perfect": ["'pә:fikt", "n. 完成时；a. 完美的, 完好的, 理想的, 熟练的, 精确的, 完成式的"], "pet": ["pet", "n. 宠物, 受宠爱的人, 宠坏的孩子, 不悦, 生气；a. 宠爱的, 表示亲昵的, 养着观赏的, 特别珍爱的, 格外的"], "pets": ["pets", "abbr. 公共英语等级考试（Public English Tset System）"], "pilots": ["", "n. 飞行员；向导；试播节目；自动驾驶仪（pilot的复数）"], "pirates": ["ˈpaiərits", "n. 海盗( pirate的名词复数 ); 剽窃者; 侵犯版权者; 非法播音的人（或组织）"], "place": ["pleis", "n. 地方, 地点, 位置, 住所, 座位, 地位, 处境, 特权, 空间, 余地, 职务, 位；vt. 放置, 寄予, 认出, 评定, 任命"], "play": ["plei", "n. 游戏, 游玩, 玩笑, 运动, 比赛, 赌博, 跳动, 表演, 剧本；v. 玩, 游戏, 假装, 开玩笑, 比赛, 扮演, 演奏, 演戏, 传摇曳, (使)跳动"], "played": ["", "v. 玩耍；演奏；播放；参加竞赛（play的过去分词）"], "police": ["pә'li:s", "n. 警察, 警察当局, 治安；vt. 维持治安, 管辖"], "power": ["'pauә", "n. 力, 体力, 力量, 势力, 动力, 权力, 强国, 乘方, 强度, 幂, 功率；vt. 使...有力量, 供以动力, 激励"], "predicts": ["priˈdikts", "v. 预言, 预测, 预示( predict的第三人称单数 )"], "preliminary": ["pri'liminәri", "n. 初步做法, 初步措施, 预试, 预选赛；a. 初步的, 开始的, 预备的"], "press": ["pres", "n. 压, 揿, 按, 人群, 印刷机, 压力, 出版社, 记者, 报刊, 新闻舆论, 紧迫；vt. 压, 压榨, 紧抱, 逼迫, 推进, 强迫征募, 催逼"], "prestigious": ["pre'stidʒiәs", "a. 享有声望的"], "problems": ["", "n. 问题；难题（problem的复数）"], "process": ["'prɒses", "n. 程序, 进行, 过程；vt. 加工, 使...接受处理, 对...处置, 对...起诉"], "project": ["'prɒdʒekt", "n. 计划, 设计, 事业；vt. 计划, 设计, 投掷, 发射, 使凸出, 放映"], "protect": ["prә'tekt", "vt. 防卫, 保护, 警戒；[法] 庇护, 保护, 警戒"], "protect against": ["prəˈtekt əˈɡenst", " 保护，保卫"], "psychic": ["'saikik", "a. 灵魂的, 精神的, 心灵的；n. 巫师, 灵物, 心灵现象"], "punk": ["pʌnk", "n. 废物, 小阿飞；a. 无用的, 腐朽的"], "put": ["put", "vt. 放, 摆, 安置, 移动, 发射, 投掷, 写上, 表达, 使从事, 使受到, 驱使, 赋予；vi. 出发, 航行, 发芽"], "rabbits": ["", "n. 兔子；穴兔（rabbit的复数）"], "railway": ["'reilwei", "n. 铁路, 轨道；[经] 铁路"], "ray": ["rei", "n. 光线, 射线, 闪烁, 光辉；vi. 射出光线, 浮现, 放射光线"], "really": ["'riәli", "adv. 实际上, 真实地, 实在"], "recalling": ["riˈkɔ:lɪŋ", "v. 回忆起( recall的现在分词 ); 使想起; 使想到; 勾起"], "recent": ["'ri:snt", "a. 最近的, 近代的, 最新的；[经] 最近的, 新进的"], "recently": ["'ri:sntli", "adv. 最近"], "remember": ["ri'membә", "vt. 记得, 回忆起, 记住, 铭记, 纪念；vi. 记得"], "report": ["ri'pɒ:t", "n. 报告, 报道, 传说, 案情报告, 爆炸声, 成绩单；vt. 报告, 汇报, 转述, 报道, 揭发, 使报到"], "residents": ["", "n. 居民；房客；住院医生（resident的复数）"], "restored": ["", "a. 精力充沛的；精力恢复的"], "return": ["ri'tә:n", "n. 回来, 返回, 来回票, 归还, 报答, 利润率, 报告书；a. 返回的, 回程的, 报答的, 反向的, 重现的, 复原的"], "return to": ["", "回复到..."], "road": ["rәud", "n. 路, 道路, 公路, 途径, 方法；[法] 公路, 道路, 行车道"], "safely": ["'seifli", "adv. 安全地, 确实地"], "sam": ["sæm", "[计] 安全性帐户管理器"], "sam adams": ["", "[网络] 波特兰市长亚当斯；萨姆·亚当斯；波特兰市长艾德姆斯"], "sanitary": ["'sænitәri", "a. 卫生的；n. 公共厕所"], "santas": ["", "n. 圣诞老人（等于Santa Claus）；山他司牌手表"], "sat": ["sæt", "n. 饱和度；sit的过去式和过去分词"], "say": ["sei", "vt. 说, 讲, 念, 说明, 指明；vi. 说, 讲"], "saying": ["'seiiŋ", "n. 叙述, 话, 说, 言论"], "says": ["sez", "v. 说（第三人称单数）"], "scandal": ["'skændәl", "n. 丑闻, 中伤, 耻辱, 反感, 流言蜚语；[法] 丑事, 丑闻, 干丑事的人"], "scattered": ["'skætәd", "a. 分散的, 散乱的；[计] 分散的"], "scheduled": ["'skedʒuәld", "a. 预定的"], "school": ["sku:l", "n. 学校, 鱼群, 门派, 学派；vt. 教育, 训练, 培养"], "sealant": ["'si:lәnt", "n. 密封剂；[化] 密封胶"], "searched": ["sə:tʃt", "v. 找寻( search的过去式和过去分词 ); 搜查; 探查; [医学]（用仪器）探测（外伤）"], "series": ["'siәri:z", "n. 串联, 序列, 连续, 系列, 丛书, 套, 级数, 组；[计] 系列"], "shoppers": ["", "n. 购物者（shopper复数）"], "should": ["ʃud", "aux. 应该, 将要"], "shoulder": ["'ʃәuldә", "n. 肩, 肩膀, 衣肩；vt. 肩负, 负担, 担任"], "shut": ["ʃʌʃ", "n. 关闭；vt. 关上, 闭起, 幽禁, 合拢, 轧住"], "shut down": ["", "关闭；[化] 停产; 停车; 停炉; (发动机)熄火"], "side": ["said", "n. 旁边, 侧, 方面, 胁, 侧边, 血统；a. 旁的, 侧的, 次要的"], "sight": ["sait", "n. 景观, 视力, 眼界, 阅读, 见解, 意见；vt. 看见, 瞄准"], "simply": ["'simpli", "adv. 简单地, 只是, 简直, 简朴地, 坦白地"], "since": ["sins", "prep. 自...以后, 自...以来；adv. 自那时以后"], "sir": ["sә:", "n. 先生, 阁下"], "sleigh": ["slei", "n. 雪撬；vt. 用雪撬搬运"], "slightly": ["'slaitli", "adv. 些微地, 苗条地"], "snarls": ["snɑ:lz", "n. （动物的）龇牙低吼( snarl的名词复数 ); 愤怒叫嚷（声）; 咆哮（声）; 疼痛叫声；v. （指狗）吠, 嗥叫, （人）咆哮( snarl的第三人称单数 ); 咆哮着说, 厉声地说"], "some": ["sʌm", "pron. 一些, 一部分, 若干；adv. 大约"], "some time": ["", "一会儿"], "son": ["sʌn", "n. 儿子, 女婿, 子孙；[法] 儿子, 女婿, 养子"], "spa": ["spɑ:", "n. 矿泉, 温泉浴场, 矿泉治疗地；[计] 软件出版者协会"], "spin": ["spin", "n. 旋转, 自旋, 疾驰, 情绪低落；vt. 纺织, 纺, 使旋转, 编造"], "sprang": ["spræŋ", "spring的过去式"], "st": ["", "[计] 段表, 状态, 系统测试, 直端连接器；[化] 磺胺噻唑"], "start": ["stɑ:t", "n. 惊起, 出发, 开端, 起点, 吃惊, 有利条件；vi. 开始, 出发, 启动, 跳起, 吃惊, 出现, 松动, 脱落, 起价, 参赛"], "started": ["s'tɑ:tɪd", "v. 出发, 启程( start的过去式和过去分词 ); 起动; 提出（问题）; 开办"], "staying": ["'steiiŋ", "n. 刚性结合；撑法；加劲；拉线"], "steer": ["stiә", "vt. 引导, 驾驶, 航行, 控制；vi. 驾驶, 掌舵, 行驶"], "still": ["stil", "n. 蒸馏室, 寂静, 剧照；v. 蒸馏, (使)平静, (使)静止"], "story": ["'stɒ:ri", "n. 故事, 小说, 传奇, 描述, 阅历, 经历, 层"], "strangers": ["st'reɪndʒəz", "n. 陌生人( stranger的复数形式 ); 外地人, 初到者"], "stretch": ["stretʃ", "n. 伸展, 张开, 连绵, 一段路, 一段时间；a. 可伸缩的, 弹性的"], "student": ["'stju:dnt", "n. 学生, 研究者, 学者"], "students": ["", "n. （尤指大专院校的）学生（student的复数）"], "sunday": ["'sʌndi", "n. 星期日；a. 星期日的, 业余的"], "super": ["'sju:pә", "n. 跑龙套角色, 冗员, 特级品, 特大号, 管理人；a. 上等的, 特大的, 超级的, 极好的, 十分的, 过分的"], "superhero": ["'sju:pә,hiәrәj", "n. 超级英雄"], "sweating": ["'swetiŋ", "[化] 发汗；[医] 出汗"], "sweeping": ["'swi:piŋ", "n. 扫除, 垃圾；a. 扫荡的, 彻底的, 广泛的"], "take": ["teik", "vt. 拿, 取, 抓, 带领, 获得, 就座, 接受, 吃, 吸引, 采取, 乘, 需要, 花费；vi. 吃掉对方棋子, 抓住, 起作用, 依法获得财产"], "taken": ["'teikәn", "take的过去分词"], "takes": ["", "vt. 取走, 预备动作（take第三人称单数）"], "taking": ["'teikiŋ", "n. 取得, 捕获, 进款；a. 迷人的, 可爱的, 会传染的"], "tanker": ["'tæŋkә", "n. 坦克手, 油船, 空中加油飞机, 运油飞机, 油槽/水槽汽车；[化] 槽车; 油槽船"], "team": ["ti:m", "n. 队, 组；vt. 把马(牛)套在同一辆车上, 把...编成一组"], "tears": ["tiәz", "n. 眼泪；泪水（tear复数形式）"], "thailand": ["'tailәnd", "n. 泰国"], "than": ["ðæn", "conj. 比, 除...外；prep. 比"], "the game": ["", "致命游戏（电影名）"], "the way": ["", "用这样的方法, 从...样子看来"], "the world": ["ðə wɜː(r)ld", " 人间；人世；明；人寰"], "the world over": ["", "全世界,遍及全球"], "these": ["ði:z", "pron. 这些"], "these days": ["", "现在, 目前"], "thieves": ["θi:vz", "pl. 小偷"], "thing": ["θiŋ", "n. 事物, 东西, 物, 用品, 事, 事件, 情况, 行为, 特征"], "think": ["θiŋk", "vt. 想, 考虑, 想起, 想像, 打算, 认为；vi. 思考, 料想"], "think of": ["", "考虑, 关心, 想起, 记起, 想像, 有...的看法"], "this": ["θis", "pron. 这, 本；a. 这, 本"], "this year": ["", "今年"], "thistle": ["'θisl", "n. 蓟"], "thor": ["θɒ:", "n. 托尔(雷神)"], "three hundred": ["", "[网络] 三百；三百年；不能用复数"], "throughout": ["θru:'aut", "adv. 到处, 贯穿全部地, 自始至终；prep. 遍及, 在各处"], "to do": ["", "要做某事"], "to go": ["", "剩下, 还有"], "to say the least": ["", "退一步说"], "today": ["tә'dei", "n. 今天, 当今, 现在；adv. 今天, 当今"], "toyota": ["", "n. 日本丰田汽车（公司名）"], "traffic": ["'træfik", "n. 交通, 通行, 运输, 交通量, 贸易, 交易, 交往, 通信量；vi. 交易, 做买卖"], "train": ["trein", "n. 火车, 列车, 行列, 长队, 一连串的后果, 顺序；vt. 训练, 教育, 对准"], "tried": ["traid", "a. 试验过的, 可靠的；[法] 已经审讯的, 已经查验的"], "trying": ["'traiiŋ", "a. 难受的, 难堪的；[法] 裁决, 审判, 审理; 使人痛苦的, 难堪的, 难处的"], "turnpike": ["", "n. 收税栅, 收税路, 收税高速公路, 公路, 大道"], "types": ["", "v. 打字（type的第三人称单数形式）"], "uh-huh": ["'ʌhʌ", "int. 啊哈(表示肯定答复的惊叹词)"], "uncovered": [".ʌn'kʌvәd", "a. 无遮盖的, 未戴帽子的, 未保险的；[经] 无担保的, 未补进的(空头), 未保险的"], "under": ["'ʌndә", "prep. 在...之下, 低于；a. 下面的, 从属的"], "underground": ["'ʌndәgraund", "n. 地下, 地铁, 地道, 秘密活动；a. 地下的, 秘密的"], "unhealthy": [".ʌn'helθi", "a. 不健康的"], "until": ["әn'til", "prep. 直到, 在...以前；conj. 直到...时, 在...以前"], "up to": ["", "从事于(坏事), 忙于, 胜任, 能做, 适合, 适于"], "usual": ["'ju:ʒuәl", "a. 平常的, 通常的"], "valve": ["vælv", "n. 活瓣, 阀, 活门；v. 装阀, 用阀调节"], "vegetable": ["'vedʒәtәbl", "n. 蔬菜, 植物, 无精打采之人；a. 蔬菜的, 植物的"], "vehicles": ["", "n. 交通工具；车辆（vehicle的复数形式）"], "victim": ["'viktim", "n. 受害人, 牺牲者, 牺牲品；[法] 受害人, 被害人, 遭难者"], "vietnam": [".vjet'næm", "n. 越南"], "waited": ["weitid", "v. 等候( wait的过去式和过去分词 ); 等待; （尤指长期地）希望; 盼望"], "want": ["wɒnt", "n. 需要的东西, 缺乏, 贫困, 需要；vt. 要, 希望, 应该, 缺少"], "want to": ["wɔnt tu:", " \u003c口>应该; 要"], "wants": ["", "n. 需求, 欲望, 必需品；[经] 消费者的欲望; 希望, 要, 想要"], "wash": ["wɒʃ", "n. 洗, 洗涤, 冲洗, 洗的衣服, 冲积物, 洼地；vt. 洗, 洗涤, 洗清, 用水冲洗, 流过, 弄湿, 粉刷, 镀金属薄层于"], "way": ["wei", "n. 路, 路线, 路途, 方法, 道路, 情形, 规模, 习惯, 行业, 方面；adv. 远远地, 非常"], "we": ["wi:", "pron. 我们"], "well": ["wel", "n. 井, 泉水, 源泉, 好；v. 涌出"], "when": ["hwen", "conj. 当...的时候；adv. 何时, 什么时候"], "whistle": ["'hwisl", "n. 口哨, 汽笛, 啸啸声, 口哨声；vi. 吹口哨, 鸣汽笛, 发嘘嘘声"], "white": ["hwait", "n. 白色, 洁白, 眼白, 白种人, 蛋白；a. 白色的, 纯洁的, 白种的, 苍白的, 空白的, 幸运的"], "why": ["hwai", "adv. 为什么；n. 原因, 理由"], "win": ["win", "vt. 赢得, 打胜, 成功；vi. 获胜, 达到, 影响"], "without": ["wi'ðaut", "prep. 没有, 不, 在...之外；adv. 在外面, 户外"], "won": ["wʌn", "win的过去式和过去分词"], "wonderful": ["'wʌndәful", "a. 令人惊奇的, 奇妙的, 极好的"], "workout": ["'wә:kaut", "n. 试验, 试用, 锻炼"], "world": ["wә:ld", "n. 世界, 地球, 宇宙, 万物, 世人, 人间, 领域, 世事, 世故, 社会生活, 大量；[法] 世界, 地球, 世人"], "world series": ["", "全美职业棒球冠军赛"], "year": ["jiә", "n. 年, 年度, 年龄；[经] 年度"], "you know": ["ju: nəʊ", " 你懂的（网络热词, 这句从英文you know翻译过来的, 乍一听来让人不清不楚的话却成了网友们所有“心照不宣”的最佳表达, 如果你知道他知道, 就可以说上一句“你懂的”来表达你的所有要求和所有心情。）; （所说的话对方已知道或了解）你是知道的; （加强语气）你要知道！"], "you'll": ["juːl", "abbr. (=you will； you shall)；[网络] 你将；你应该；你们将"], "you've": ["ju:v", "abbr. you have 你（们）已经"]};
+const builtInTranslations = [
+  "特蕾莎修女在印度加尔各答去世，享年87岁。她曾因致力于救助穷人而荣获诺贝尔和平奖。",
+  "杰瑞，你那儿现在几点？我这儿是五点。",
+  "我学到有三件事绝不能跟别人讨论：宗教、政治，还有大南瓜。",
+  "永远别让别人告诉你，你做不到某件事。",
+  "我来这儿是为了嚼泡泡糖和揍人，而我的泡泡糖已经嚼完了。",
+  "生活的秘诀就是好好过每一刻。",
+  "又有一名违规交易员让一家银行损失了数十亿。",
+  "德国人罗尔夫·布赫霍尔茨是身上穿孔最多的人，一共有453处。",
+  "20年前，发现号航天飞机将一颗卫星送入太空。它即将坠回地球，但没人知道碎片会落在哪里。",
+  "这是个远大的目标，恐怕无法实现。",
+  "周三，纽约队在一场日夜双赛中，两次以同样的4比2比分战胜坦帕湾光芒队。",
+  "1936年，吉姆·亨森出生于密西西比州格林维尔。从青蛙科米特到《芝麻街》，这些布偶角色都出自他的创作。",
+  "白纹伊蚊原产于东南亚热带地区，但过去几年已扩散到美国东南部各地。",
+  "据说猫有九条命，而他显然想至少用其中一条在纽约生活。",
+  "节奏快得让人喘不过气，平均每11秒就切换一个场景。这常让孩子们又走神又亢奋，无法集中注意力。",
+  "菲律宾刚经历狂风暴雨和洪水，又迎来一周内的第二场台风。",
+  "几年前，人们还觉得它们已经过了巅峰期，没什么用了。现在可不一样了。",
+  "只要你还活着，就不算太晚。站起来，行动吧。",
+  "一位67岁的爷爷被困在峡谷底六天后，被发现仍然活着。",
+  "周六，一架超轻型飞机在澳大利亚乡村节庆活动上撞上了摩天轮。所幸，摩天轮上和飞机上的人都没有受伤。",
+  "海蒂凭着那副一贯可爱又有点迷糊的模样，俘获了全世界的心。",
+  "把这些资料放到网上的项目预计将在2016年完成。",
+  "长岛一所知名高中曝出涉嫌SAT作弊的丑闻。这名大学生被指控为至少六名学生代考大学入学考试。",
+  "圣路易斯队在一个凉爽的夜晚赢下了世界大赛首场比赛。开赛时气温是华氏49度。",
+  "他们借着发电机供电的探照灯彻夜搜寻失踪人员。家属们在成堆的废墟旁等待，有些人流下了眼泪。",
+  "这种运动会让你期待去做。有些锻炼光是想想就觉得累，像是在完成任务，但这个就是好玩。",
+  "超级英雄服装今年一如既往地受欢迎，尤其是《雷神》和《绿灯侠》等近年电影中的造型。",
+  "真麻烦，我今天把冰箱里的东西都扔了，吃的全没了。",
+  "他说，在没有起落架的情况下着陆时，他只是按规程操作。他和其他飞行员都受过处理这类事故的训练。",
+  "有些人特别讨厌这种蔬菜。不过，英国培育出一种新品种「超级西兰花」，可能有助于预防心脏病，甚至某些癌症。",
+  "市长萨姆·亚当斯下令周六关闭营地，理由是卫生条件差，还吸引了毒贩和窃贼。",
+  "一份政府初步报告预计，安全停用该设施需要30年甚至更久。被迫撤离的附近居民可能要等几十年才能返回当地。",
+  "我把挡路的椅子搬开，还到处都是碎玻璃和一些我就不细说的卫生用品。不过，至少可以说，那真是完美。",
+  "丰田正在召回超过50万辆汽车，因为有些故障可能导致车辆难以转向。",
+  "太好了。一路走来多少有点让人紧张，也经历了漫长的过程才到这一步。",
+  "这家人乘船离开越南，原本要去泰国，却在途中被海盗拦截。经过多年的寻找，父亲终于在泰国找到了儿子。",
+  "一摊黏糊糊的东西堵住了繁忙的宾夕法尼亚收费公路。一辆罐车的阀门泄漏，车道密封剂洒满了东向长达40英里的路段。",
+  "这首曲子正在德国一座教堂里演奏，确实名副其实。自开演以来，和弦只变换了11次，下一次要等到2012年7月。",
+  "周日晚上，几十只白兔似乎被遗弃在路边。六十多只兔子散落在路肩上。",
+  "我偶然看到一句特别好的话：如果你总是做和以前一样的事，就总会得到和以前一样的结果。这句话说得太好了。",
+  "她的故事感动了从蒙大拿到印第安纳的人们，让他们在圣诞节前替素不相识的人付清账单。听说有人像圣诞老人一样替别人付清预留商品的尾款后，节日购物者说，这一连串善举让他们重新相信人心。",
+  "他跳上雪橇，朝驯鹿队吹了声口哨，它们像蓟絮一样飞走了。就在他消失在视野前，我听见他高喊：祝大家圣诞快乐，晚安！",
+  "嘿，乔治，你知道吗？我朋友会去找灵媒。真的吗？嗯，有空我们也该去。我还没去呢，得先预约。",
+  "先生，我赢了你。你不记得雷曼旋转球了吗？雷，我是在韩国跟当地人学的。你真以为随便一个小子就能赢我？得了吧，你当时拼命想赢，又出汗又喘气。那是我演技实在太好。",
+  "嘿，外面冷吗？",
+  "三百多年来，法国国王拥有绝对权力。这意味着他可以为所欲为。",
+  "现在的人可真舍得为宠物花心思。洗澡、吹毛当然不在话下，这只挑剔的狗如今还要坐豪华轿车，享受宠物酒店和日间水疗的各种舒适待遇。",
+  "白金汉宫官员对这起谋杀案保持沉默。警方也对许多细节保密，同时设法确认受害者身份，查清她究竟遭遇了什么。",
+  "1863年，世界上第一条地下客运铁路在伦敦开通。请大家上车，小心站台间隙。",
+  "哦，你为什么想去那儿？我知道最近媒体对那地方没什么好评，但我就是对它挺感兴趣。"
+];
 let selectedWord = '';
 const studyKey = 'daily-dictation-study-v1';
 let studyReadError = false;
@@ -964,19 +1069,25 @@ function select(index) {
   media.pause();
   setLoop(false);
   current = index;
+  if (!tracks[index]) {
+    $('title').textContent = 'No recordings available';
+    refreshStudy();
+    return;
+  }
   const [title, sourceStart, clip] = tracks[index];
   const imported = importedTracks.get(index);
   resumePosition = 0;
   setAudioLoading();
   media.src = imported?.playbackUrl ?? clip;
   const translation = $('imported-translation');
-  translation.textContent = imported?.translation || '暂无翻译。';
+  translation.textContent = imported?.translation || builtInTranslations[index] || '暂无翻译。';
   $('translation-details').open = false;
   media.defaultPlaybackRate = playbackRate;
   media.playbackRate = playbackRate;
   $('audio-options').open = false;
   updateSeek();
   $('queue-complete').hidden = true;
+  updatePlayButton();
   $('episode').textContent = 'Voice-' + String(index + 1).padStart(2, '0');
   $('title').textContent = title;
   renderTranscript();
@@ -1043,7 +1154,7 @@ function updateSeek() {
   const position = duration ? Math.min(media.currentTime, duration) : 0;
   seek.max = duration || 1;
   seek.value = position;
-  seek.toggleAttribute('data-at-start', position === 0 && media.paused);
+  seek.toggleAttribute('data-at-start', position === 0 || (document.body.dataset.view === 'queue' && media.ended));
   seek.style.setProperty('--played', (duration ? position / duration * 100 : 0) + '%');
   const elapsed = clockTime(position);
   const total = duration ? clockTime(duration) : '—:—';
@@ -1076,14 +1187,22 @@ function updateGetAvailability() {
 media.addEventListener('ended', () => {
   if (document.body.dataset.view === 'queue') {
     if (queuePosition + 1 < queue.length) playQueued(queuePosition + 1);
-    else { $('queue-complete').hidden = false; saveQueue(); }
+    else { $('queue-complete').hidden = false; updatePlayButton(); saveQueue(); }
     return;
   }
   finishedTracks.add(current);
   updateGetAvailability();
+  updateHomeNavigation();
   if (looping) play({restart:true});
 });
 function updatePlayButton() {
+  const replay = document.body.dataset.view === 'queue' && !$('queue-complete').hidden;
+  $('queue-replay').hidden = !replay;
+  playButton.querySelector('svg').style.display = replay ? 'none' : '';
+  if (replay) {
+    playButton.setAttribute('aria-label', 'Replay');
+    return;
+  }
   const paused = media.paused || media.ended;
   playButton.setAttribute('aria-label', paused ? '播放一遍' : '暂停');
   playButton.querySelector('path').setAttribute('d', paused ? 'M8 5v14l12-7z' : 'M7 5h4v14H7zm6 0h4v14h-4z');
@@ -1092,6 +1211,7 @@ for (const event of ['play', 'pause', 'ended', 'emptied']) {
   media.addEventListener(event, updatePlayButton);
 }
 playButton.onclick = () => {
+  if (document.body.dataset.view === 'queue' && !$('queue-complete').hidden) { playQueued(0); return; }
   if (media.paused || media.ended) play();
   else media.pause();
 };
@@ -1117,7 +1237,7 @@ function homeNeighbors() {
 }
 function moveHome(direction) {
   const target = homeNeighbors()[direction];
-  if (!heard.has(current) || target === -1) return;
+  if (target === -1 || !(heard.has(current) || finishedTracks.has(current))) return;
   homeTrack = target;
   writeState('localStorage', 'daily-voice-home', homeTrack);
   select(target);
@@ -1127,14 +1247,12 @@ function updateHomeNavigation() {
   const listened = heard.has(current);
   document.body.dataset.listened = String(listened);
   const {previous, next} = homeNeighbors();
-  const boundary = $('home-boundary');
-  boundary.hidden = !isHome || !listened;
   if (!isHome) return;
+  document.body.dataset.homeNavigation = String(listened || finishedTracks.has(current));
   $('queue-prev').disabled = previous === -1;
   $('queue-next').disabled = next === -1;
-  $('queue-prev').setAttribute('aria-label', '上一条已听');
-  $('queue-next').setAttribute('aria-label', '下一条未听');
-  boundary.textContent = [previous === -1 && '暂无上一条', next === -1 && '没有未听句子'].filter(Boolean).join(' · ');
+  $('queue-prev').setAttribute('aria-label', previous === -1 ? '暂无上一条' : '上一条已听');
+  $('queue-next').setAttribute('aria-label', next === -1 ? '没有未听句子' : '下一条未听');
 }
 const positionKey = 'daily-voice-positions';
 let positions;
@@ -1143,6 +1261,16 @@ function rememberPosition() {
   positions ??= readState('localStorage', positionKey) ?? {};
   positions[current] = media.currentTime;
   writeState('localStorage', positionKey, positions);
+}
+function resetPlaybackPosition() {
+  media.pause();
+  resumePosition = 0;
+  media.currentTime = 0;
+  positions ??= readState('localStorage', positionKey) ?? {};
+  delete positions[current];
+  writeState('localStorage', positionKey, positions);
+  updateSeek();
+  updatePlayButton();
 }
 media.addEventListener('pause', rememberPosition);
 window.addEventListener('pagehide', rememberPosition);
@@ -1170,13 +1298,16 @@ function playQueued(position, autoplay = true, seconds = 0) {
   if (current !== queue[position] || autoplay || document.body.dataset.audio === 'error') select(queue[position]);
   resumePosition = seconds;
   if (seconds && Number.isFinite(media.duration)) media.currentTime = Math.min(seconds, media.duration);
-  $('episode').textContent = queueSource === 'listened' ? 'ALL SENTENCES LISTENED TO' : 'ALL RECORDINGS';
+  $('episode').textContent = queueSource === 'listened' ? 'LISTENED SENTENCES' : 'ALL RECORDINGS';
   $('transcript-details').open = queueSource === 'listened';
   $('translation-details').open = queueSource === 'listened';
   $('queue-prev').setAttribute('aria-label','Previous sentence');
   $('queue-next').setAttribute('aria-label','Next sentence');
   $('queue-prev').disabled = position === 0;
   $('queue-next').disabled = position === queue.length - 1;
+  $('queue-complete-copy').textContent = queueSource === 'listened'
+    ? '已听列表已播放完毕。\n可重播本队列，或返回已听列表。'
+    : '全部列表已播放完毕。\n可重播本队列，或返回全部目录。';
   $('queue-return').textContent = queueSource === 'listened' ? 'Back to listened' : 'Back to all recordings';
   if (autoplay) play({restart:true});
   saveQueue();
@@ -1188,7 +1319,7 @@ function startQueue(source, startIndex, autoplay, restored) {
   document.body.dataset.queueSource = source;
   showScreen('queue');
   playQueued(restored?.position ?? Math.max(0, queue.indexOf(startIndex)), autoplay, restored?.seconds);
-  if (restored?.ended) { $('queue-complete').hidden = false; saveQueue(); }
+  if (restored?.ended) { $('queue-complete').hidden = false; updatePlayButton(); saveQueue(); }
   updateRoute('queue');
 }
 function queueBack() {
@@ -1199,7 +1330,6 @@ function queueBack() {
 $('play-all').onclick = () => startQueue(document.body.dataset.view === 'sentences' ? 'listened' : 'all', 0, true);
 $('queue-prev').onclick = () => document.body.dataset.view === 'home' ? moveHome('previous') : playQueued(queuePosition - 1);
 $('queue-next').onclick = () => document.body.dataset.view === 'home' ? moveHome('next') : playQueued(queuePosition + 1);
-$('queue-replay').onclick = () => playQueued(0);
 $('queue-return').onclick = queueBack;
 media.addEventListener('pause', saveQueue);
 window.addEventListener('pagehide', saveQueue);
@@ -1236,6 +1366,9 @@ window.addEventListener('popstate', restoreRoute);
 function refreshStudy() {
   $('play-all').disabled = document.body.dataset.view === 'originals' ? !tracks.length : heard.size === 0;
   $('empty-recordings').hidden = tracks.length > 0;
+  $('play-all').hidden = $('play-all').disabled;
+  $('empty-play-all').hidden = !$('play-all').disabled;
+  $('list-title').hidden = $('play-all').disabled;
   const dateLabel = dateElement;
   const recorded = heardDates[current];
   if (recorded) {
@@ -1243,7 +1376,7 @@ function refreshStudy() {
     const day = [date.getFullYear(), date.getMonth() + 1, date.getDate()]
       .map(value => String(value).padStart(2, '0')).join('-');
     dateLabel.dateTime = recorded;
-    dateLabel.textContent = day + ' · Get listening';
+    dateLabel.textContent = document.body.dataset.view === 'queue' ? 'Listened · ' + day : day + ' · Get listening';
   } else {
     dateLabel.removeAttribute('datetime');
     dateLabel.textContent = heard.has(current) ? 'Listening date unavailable' : '';
@@ -1253,6 +1386,7 @@ function refreshStudy() {
   $('sentences-total').textContent = document.body.dataset.view === 'originals' ? tracks.length : heard.size;
   updateGetAvailability();
   $('mark-heard').setAttribute('aria-pressed', String(heard.has(current)));
+  $('home-unmark-heard').hidden = document.body.dataset.view !== 'home' || !heard.has(current);
   $('mark-heard').textContent = document.body.dataset.view === 'home' ?
     (heard.has(current) ? 'Listened' : 'Mark as listened') :
     (heard.has(current) ? 'Mark as unlistened' : 'Mark as listened');
@@ -1264,6 +1398,8 @@ function refreshStudy() {
     button.dataset.listened = String(heard.has(index));
   });
   $('words-empty').hidden = words.length > 0;
+  $('words-title').hidden = words.length === 0;
+  $('empty-words-count').hidden = words.length > 0;
   renderWords($('word-list'), words, true);
   const episodeWords = words.filter(entry => entry.index === current);
   $('episode-vocabulary').hidden = episodeWords.length === 0;
@@ -1367,28 +1503,44 @@ $('originals-mode').onclick = event => {
   navigate('originals');
 };
 $('words-mode').onclick = () => navigate('words');
+function unmarkListening() {
+  const previousDate = heardDates[current];
+  const previousWords = words;
+  heard.delete(current);
+  delete heardDates[current];
+  words = words.filter(entry => entry.index !== current);
+  if (!saveStudy()) {
+    heard.add(current);
+    if (previousDate) heardDates[current] = previousDate;
+    words = previousWords;
+    return false;
+  }
+  finishedTracks.delete(current);
+  renderTranscript();
+  return true;
+}
+$('home-unmark-heard').onclick = () => {
+  if (document.body.dataset.view !== 'home' || !heard.has(current)) return;
+  if (!unmarkListening()) return;
+  resetPlaybackPosition();
+  refreshStudy();
+};
 $('mark-heard').onclick = () => {
   if (document.body.dataset.view === 'home') {
     if (getButton.disabled) return;
-    if (recordListening()) refreshStudy();
+    if (!recordListening()) return;
+    if (looping) {
+      setLoop(false);
+      resetPlaybackPosition();
+    }
+    refreshStudy();
     return;
   }
   if (heard.has(current)) {
-    const previousDate = heardDates[current];
-    const previousWords = words;
-    heard.delete(current);
-    delete heardDates[current];
-    words = words.filter(entry => entry.index !== current);
-    if (!saveStudy()) {
-      heard.add(current);
-      if (previousDate) heardDates[current] = previousDate;
-      words = previousWords;
-      return;
-    }
-    finishedTracks.delete(current);
-    renderTranscript();
+    if (!unmarkListening()) return;
     homeTrack = current;
-    navigate('home');
+    history.replaceState(null, '', '#sentences');
+    showScreen('sentences');
   } else {
     recordListening();
     refreshStudy();
@@ -1450,7 +1602,13 @@ function renderLookup(term, status, [ipa = '', meaning = ''] = []) {
   $('lookup-result-term').textContent = term;
   $('lookup-result-ipa').textContent = ipa ? '/' + ipa + '/' : '';
   $('lookup-result-meaning').textContent = meaning;
-  $('lookup-source').hidden = status !== 'success';
+  const source = $('lookup-source');
+  source.hidden = status !== 'success';
+  $('lookup-save-hint').hidden = status !== 'success';
+  if (status === 'success') {
+    const {index} = lookupContext;
+    source.textContent = '来自 Voice-' + String(index + 1).padStart(2, '0') + ' · ' + tracks[index][0];
+  }
   $('lookup-feedback').textContent = {
     loading:'Looking up…', noResult:'No definition found', error:'Lookup failed. Please try again.'
   }[status] || '';
