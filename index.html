@@ -326,7 +326,8 @@ body[data-view=detail] #mark-heard {
 }
 #episode-words button { padding-inline:6px; border:0; background:#F4F5F9; color:#5D687D; font-weight:400; line-height:18px; }
 #lookup-word { padding-inline:10px; border:1px solid #5D687D; background:transparent; color:#1C1F28; font-weight:500; line-height:15px; }
-#lookup-word:disabled { opacity:1; }
+#lookup-word:disabled { opacity:1; background:#F4F5F9; color:#B8BDC7; border-color:#E6E8EF; }
+body[data-view=home] #mark-heard:disabled { opacity:1; background:#F0F1F6; color:#B8BDC7; }
 @media (max-width:360px) {
   body[data-view=home] header { padding-right:65px; }
 }
@@ -446,13 +447,13 @@ footer a, .links a { color:inherit; }
 <button type="button" data-rate="1.5">1.5×</button><button type="button" data-rate="2">2×</button>
 </div></details>
 </div>
-<button id="mark-heard" lang="en" aria-pressed="false">Get</button>
+<button id="mark-heard" lang="en" aria-pressed="false" disabled>Get</button>
 </div>
 <div id="study-form">
 <details id="transcript-details"><summary lang="en">Transcript</summary>
 <p lang="en" id="transcript"></p>
 <p id="lookup-status" role="status"></p>
-<div class="lookup-row"><button id="lookup-word" lang="en" type="button" disabled>Look up</button><span id="selection-label"></span></div>
+<div class="lookup-row"><button id="lookup-word" lang="en" type="button" disabled>Look up</button></div>
 <p class="lookup-hint">选中单词或短语，即可查询音标和释义。</p></details>
 <section id="episode-vocabulary" hidden aria-labelledby="episode-vocab-title"><h3 id="episode-vocab-title" lang="en">Words <span class="list-count" id="episode-word-total">0</span></h3><ul id="episode-words"></ul></section>
 <div class="links"><a id="original" target="_blank" rel="noopener">B 站原集</a><a id="compilation" target="_blank" rel="noopener">B 站单遍原声</a></div>
@@ -711,6 +712,7 @@ function saveStudy() {
 let current = 0;
 let homeTrack = 0;
 let looping = false;
+const finishedTracks = new Set();
 const media = $('audio');
 const buttons = tracks.map(([title], index) => {
   const button = document.createElement('button');
@@ -741,7 +743,6 @@ const buttons = tracks.map(([title], index) => {
 function setLoop(on) {
   looping = on;
   $('loop').setAttribute('aria-pressed', String(on));
-  media.loop = on;
 }
 function select(index) {
   const playbackRate = media.playbackRate;
@@ -761,7 +762,6 @@ function select(index) {
   renderTranscript();
   selectedWord = '';
   $('lookup-word').disabled = true;
-  $('selection-label').textContent = '';
   $('lookup-status').textContent = '';
   $('transcript-details').open = false;
   refreshStudy();
@@ -820,6 +820,16 @@ for (const option of speedOptions) {
   };
 }
 const playButton = $('play');
+const getButton = $('mark-heard');
+function updateGetAvailability() {
+  getButton.disabled = document.body.dataset.view === 'home' &&
+    (heard.has(current) || !finishedTracks.has(current));
+}
+media.addEventListener('ended', () => {
+  finishedTracks.add(current);
+  updateGetAvailability();
+  if (looping) play({restart:true});
+});
 function updatePlayButton() {
   const paused = media.paused || media.ended;
   playButton.setAttribute('aria-label', paused ? '播放一遍' : '暂停');
@@ -857,6 +867,7 @@ function refreshStudy() {
   $('words-count').textContent = words.length;
   $('vocabulary-total').textContent = words.length;
   $('sentences-total').textContent = heard.size;
+  updateGetAvailability();
   $('mark-heard').setAttribute('aria-pressed', String(heard.has(current)));
   $('mark-heard').textContent = document.body.dataset.view === 'home' ? 'Get' : (heard.has(current) ? 'Mark as unlistened' : '标为已听过');
   const heardOnly = document.body.dataset.view === 'sentences';
@@ -959,6 +970,7 @@ $('originals-mode').onclick = event => {
 $('words-mode').onclick = () => showScreen('words');
 $('mark-heard').onclick = () => {
   if (document.body.dataset.view === 'home') {
+    if (getButton.disabled) return;
     recordListening();
     saveStudy();
     const next = tracks.findIndex((_, index) => index > current && !heard.has(index));
@@ -972,6 +984,7 @@ $('mark-heard').onclick = () => {
   }
   if (heard.has(current)) {
     heard.delete(current);
+    finishedTracks.delete(current);
     delete heardDates[current];
     words = words.filter(entry => entry.index !== current);
     renderTranscript();
@@ -1028,7 +1041,6 @@ document.addEventListener('selectionchange', () => {
   const word = selection.toString().trim();
   if (!wordKey(word) || word.length > 120) return;
   selectedWord = word;
-  $('selection-label').textContent = word;
   $('lookup-word').disabled = false;
   $('lookup-status').textContent = '';
 });
@@ -1048,7 +1060,12 @@ function collectWord(value, status) {
   status.textContent = message + (ipa && gloss ? '' : (gloss ? '词典暂无音标。' : '词典暂无释义。'));
   return true;
 }
-$('lookup-word').onclick = () => collectWord(selectedWord, $('lookup-status'));
+$('lookup-word').onclick = () => {
+  if (collectWord(selectedWord, $('lookup-status'))) {
+    selectedWord = '';
+    $('lookup-word').disabled = true;
+  }
+};
 let dateTimer;
 function updateHomeDate() {
   const now = new Date();
