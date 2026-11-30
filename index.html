@@ -467,12 +467,13 @@ body[data-view=home][data-listened=true] #mark-heard:disabled { background:#EAEC
 
 :root { background:#F4F5FA; color:#1C1F28; }
 main { max-width:402px; }
-body[data-view=home] main { padding-top:64px; }
+body[data-view=home] main { padding-top:43px; }
 body[data-view=home] header { padding:0 68px 0 0; }
 body[data-view=home] h1 { font-size:clamp(34px, 12vw, 48px); line-height:1.25; overflow-wrap:anywhere; }
 body[data-view=home] .date-card { top:0; }
 body[data-view=home] #screen-description { font-size:14px; margin-top:4px; }
 body[data-view=home] #study-grid { container-type:inline-size; }
+body[data-view=home] #study-grid:has(#audio-options[open]) { position:relative; z-index:2; }
 body[data-view=home] #player-card {
   /* The visible tab extends 56% of its 100:744 height above the card. */
   margin-top:calc(28px + 7.52688cqw); padding-bottom:20px; border-radius:0 0 16px 16px;
@@ -513,7 +514,7 @@ body[data-view=detail] #lookup-word:not(:disabled) { border:0; box-shadow:inset 
 body[data-view=detail] .lookup-hint { color:#B8BDC7; font-size:12px; line-height:18px; text-align:right; }
 #empty-recordings, #nothing-heard, #words-empty { padding-block:16px; }
 @media (max-width:360px) {
-  body[data-view=home] main { padding-top:36px; }
+  body[data-view=home] main { padding-top:24px; }
   .collection-grid button { padding-inline:12px; }
 }
 body[data-view=originals] header { padding:4px 8px 28px; }
