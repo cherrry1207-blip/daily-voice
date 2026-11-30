@@ -187,8 +187,8 @@ main { max-width:404px; padding:20px 16px 40px; }
 h1 { font-size:clamp(36px,11vw,48px); line-height:1; font-weight:750;  }
 header { padding:4px 12px 30px 0; }
 header p { margin-top:10px; font-size:14px; }
-body[data-view=home] header { padding:43px 12px 18px 0; }
-body[data-view=home] .date-card { top:40px; }
+body[data-view=home] header { padding:23px 12px 18px 0; }
+body[data-view=home] .date-card { top:20px; }
 .collection-label { display:none; }
 body[data-view=sentences] .collection-label, body[data-view=words] .collection-label {
   display:block; margin:0 0 16px; font-size:11px; font-weight:500;
@@ -326,7 +326,8 @@ body[data-view=detail] #mark-heard {
 }
 #episode-words button { padding-inline:6px; border:0; background:#F4F5F9; color:#5D687D; font-weight:400; line-height:18px; }
 #lookup-word { padding-inline:10px; border:1px solid #5D687D; background:transparent; color:#1C1F28; font-weight:500; line-height:15px; }
-#lookup-word:disabled { opacity:1; }
+#lookup-word:disabled { opacity:1; background:#F4F5F9; color:#B8BDC7; border-color:#E6E8EF; }
+body[data-view=home] #mark-heard:disabled { opacity:1; background:#F0F1F6; color:#B8BDC7; }
 @media (max-width:360px) {
   body[data-view=home] header { padding-right:65px; }
 }
@@ -384,6 +385,42 @@ footer a, .links a { color:inherit; }
   color:#B8BDC7;
   font:400 12px/17.55px Outfit,"Avenir Next","PingFang SC",system-ui,sans-serif;
 }
+
+#play-all { display:none; }
+body[data-view=sentences] main { padding-bottom:86px; }
+body[data-view=sentences] #play-all {
+  display:block; position:fixed; z-index:3; bottom:max(16px, env(safe-area-inset-bottom));
+  left:50%; transform:translateX(-50%); width:min(calc(100% - 32px),372px);
+  min-height:46px; border:0; border-radius:10px; background:#1C1F28; color:white;
+}
+body[data-view=queue] { background:#F4F5FA; }
+body[data-view=queue] header { display:none; }
+body[data-view=queue] #player-card { padding:0; background:transparent; }
+body[data-view=queue] .track-heading { padding:4px 8px 20px; }
+body[data-view=queue] #listened-date { display:block; color:#B8BDC7; font-size:13px; margin-top:7px; }
+body[data-view=queue] .playback-surface { background:white; border-radius:20px 20px 0 0; padding:16px 20px 10px; }
+body[data-view=queue] .player-actions { margin:12px 0 14px; }
+body[data-view=queue] #status:not(.media-error) { position:absolute; clip-path:inset(50%); }
+body[data-view=queue] :is(#restart,#loop,#mark-heard,#episode-vocabulary,.links,.lookup-row,.lookup-hint,#lookup-status) { display:none; }
+#queue-prev, #queue-next { display:none; }
+body[data-view=queue] .player-actions :is(#queue-prev,#queue-next) { display:grid; }
+body[data-view=queue] #episode { font-size:11px; letter-spacing:.8px; }
+
+.import-entry { margin:16px 0 0; text-align:center; }
+.import-entry button { background:transparent; border:0; color:#626875; text-decoration:underline; font-size:14px; }
+#import-dialog { width:min(calc(100% - 28px),400px); max-height:calc(100% - 28px); padding:20px; border:0; border-radius:18px; color:inherit; background:white; font:inherit; }
+#import-dialog::backdrop { background:#191d2570; }
+#import-dialog label { display:block; margin:12px 0; font-size:14px; }
+#import-dialog :is(input,select,textarea) {
+ display:block; box-sizing:border-box; width:100%; margin-top:4px; padding:8px;
+ border:1px solid var(--line); border-radius:8px; background:#f7f8fb; color:inherit; font:inherit;
+}
+#import-dialog textarea { resize:vertical; }
+#import-dialog audio { width:100%; }
+#import-status { margin:6px 0 12px; font-size:13px; color:var(--muted); }
+#import-dialog button { min-height:36px; }
+#close-import { margin-top:10px; }
+#imported-translation { margin-top:14px; color:var(--muted); white-space:pre-wrap; font-size:14px; }
 </style>
 <body data-view="home">
 <main>
@@ -412,7 +449,9 @@ footer a, .links a { color:inherit; }
 </clipPath>
 </defs>
 </svg></button>
+<button id="queue-prev" type="button" aria-label="Previous sentence">⏮</button>
 <button id="play" type="button" aria-label="播放一遍"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M8 5v14l12-7z"/></svg></button>
+<button id="queue-next" type="button" aria-label="Next sentence">⏭</button>
 <button id="loop" type="button" aria-label="循环播放" aria-pressed="false"><svg aria-hidden="true" focusable="false" width="42" height="42" viewBox="0 0 42 42" fill="none" xmlns="http://www.w3.org/2000/svg">
 <circle cx="21" cy="21" r="21" fill="#EAECF3"/>
 <g clip-path="url(#clip0_1_86)">
@@ -446,28 +485,54 @@ footer a, .links a { color:inherit; }
 <button type="button" data-rate="1.5">1.5×</button><button type="button" data-rate="2">2×</button>
 </div></details>
 </div>
-<button id="mark-heard" lang="en" aria-pressed="false">Get</button>
+<button id="mark-heard" lang="en" aria-pressed="false" disabled>Get</button>
 </div>
 <div id="study-form">
 <details id="transcript-details"><summary lang="en">Transcript</summary>
 <p lang="en" id="transcript"></p>
+<p id="imported-translation" lang="zh-CN" hidden></p>
 <p id="lookup-status" role="status"></p>
-<div class="lookup-row"><button id="lookup-word" lang="en" type="button" disabled>Look up</button><span id="selection-label"></span></div>
+<div class="lookup-row"><button id="lookup-word" lang="en" type="button" disabled>Look up</button></div>
 <p class="lookup-hint">选中单词或短语，即可查询音标和释义。</p></details>
 <section id="episode-vocabulary" hidden aria-labelledby="episode-vocab-title"><h3 id="episode-vocab-title" lang="en">Words <span class="list-count" id="episode-word-total">0</span></h3><ul id="episode-words"></ul></section>
 <div class="links"><a id="original" target="_blank" rel="noopener">B 站原集</a><a id="compilation" target="_blank" rel="noopener">B 站单遍原声</a></div>
 </div></section>
 <aside id="sentences-panel"><h2 id="list-title" lang="en">Sentences <span class="list-count" id="sentences-total">0</span></h2>
 <p id="nothing-heard" hidden>还没有标记为已听过的题目。</p>
-<div class="items" id="items"></div></aside>
+<div class="items" id="items"></div><button id="play-all" type="button" lang="en" disabled>Play All</button></aside>
 </div>
 <section class="collection" aria-labelledby="collection-title">
 <h2 id="collection-title" lang="en">Your collection</h2>
 <div class="collection-grid">
 <button id="sentences-mode" type="button"><span>LISTENING</span><strong>Sentences</strong><small lang="en">Revisit past clips</small></button>
 <button id="words-mode" type="button" aria-expanded="false" aria-controls="words-panel"><span>VOCABULARY · <b id="words-count">0</b></span><strong>Words</strong><small lang="en">Review saved words</small></button>
-</div><p class="originals-link"><a href="#originals" id="originals-mode" lang="en">View all recordings</a></p></section>
-<footer>分享版内置前 50 道听写题的单遍原声。B 站入口可打开来源视频。<a href="https://gerrardynwa.github.io/2020/02/14/daily-english-dictation/" target="_blank" rel="noopener">主题参考</a> · <a href="https://github.com/skywind3000/ECDICT" target="_blank" rel="noopener">词典来源 ECDICT</a></footer>
+</div><p class="originals-link"><a href="#originals" id="originals-mode" lang="en">View all recordings</a></p>
+<p class="import-entry"><button id="open-import" type="button" disabled>导入音频</button></p>
+<dialog id="import-dialog" aria-labelledby="import-title">
+  <form id="import-form">
+    <h2 id="import-title">导入音频</h2>
+    <label>导入方式<select name="mode"><option value="add">新增句子</option><option value="replace">替换当前音频</option></select></label>
+    <p id="import-target" hidden></p>
+    <label>本地音频文件<input name="file" type="file" accept="audio/*,.mp3,.wav,.m4a,.ogg,.aac,.flac"></label>
+    <label>或音频直链<input name="audioUrl" type="url" placeholder="https://…"></label>
+    <div id="import-materials">
+      <label>标题<input name="title" maxlength="100" placeholder="留空时使用文件名"></label>
+      <label>英文字幕链接（可选）<input name="transcriptUrl" type="url" placeholder="TXT / SRT / VTT"></label>
+      <label>中文译文链接（可选）<input name="translationUrl" type="url" placeholder="TXT / SRT / VTT"></label>
+    </div>
+    <button id="prepare-import" type="submit">生成预览</button>
+    <p id="import-status" role="status"></p>
+    <div id="import-preview" hidden>
+      <audio id="preview-audio" controls></audio>
+      <label id="preview-transcript-label">英文听写稿<textarea name="transcript" rows="4"></textarea></label>
+      <label id="preview-translation-label">中文译文<textarea name="translation" rows="4"></textarea></label>
+      <button id="save-import" type="button">保存音频</button>
+    </div>
+    <button id="close-import" type="button">关闭</button>
+  </form>
+</dialog>
+</section>
+<footer>分享版内置前 50 道听写题的单遍原声。<a id="footer-original" target="_blank" rel="noopener">B 站入口可打开原声</a>。<a href="https://gerrardynwa.github.io/2020/02/14/daily-english-dictation/" target="_blank" rel="noopener">主题参考</a> · <a href="https://github.com/skywind3000/ECDICT" target="_blank" rel="noopener">词典来源 ECDICT</a></footer>
 </main>
 <!-- Noto Sans SC font license
 Copyright 2014-2021 Adobe (http://www.adobe.com/), with Reserved Font Name 'Source'
@@ -699,9 +764,10 @@ function readStudy() {
 const study = readStudy();
 const heard = new Set(study.heard ?? []);
 const heardDates = study.heardDates ?? {};
+const importRevisions = study.importRevisions ?? {};
 let words = study.words ?? [];
 function saveStudy() {
-  try { localStorage.setItem(studyKey, JSON.stringify({...study,heard:[...heard],heardDates,words})); }
+  try { localStorage.setItem(studyKey, JSON.stringify({...study,heard:[...heard],heardDates,words,importRevisions})); }
   catch {
     $('save-status').hidden = false;
     $('save-status').textContent = '浏览器未能保存学习记录。';
@@ -711,8 +777,11 @@ function saveStudy() {
 let current = 0;
 let homeTrack = 0;
 let looping = false;
+const finishedTracks = new Set();
+let queue = [];
+let queuePosition = 0;
 const media = $('audio');
-const buttons = tracks.map(([title], index) => {
+function createTrackButton([title], index) {
   const button = document.createElement('button');
   const number = document.createElement('span');
   number.className = 'num';
@@ -737,11 +806,11 @@ const buttons = tracks.map(([title], index) => {
   };
   $('items').append(button);
   return button;
-});
+}
+const buttons = tracks.map(createTrackButton);
 function setLoop(on) {
   looping = on;
   $('loop').setAttribute('aria-pressed', String(on));
-  media.loop = on;
 }
 function select(index) {
   const playbackRate = media.playbackRate;
@@ -749,24 +818,31 @@ function select(index) {
   setLoop(false);
   current = index;
   const [title, sourceStart, clip] = tracks[index];
-  media.src = clip;
+  const imported = importedTracks.get(index);
+  media.src = imported?.playbackUrl ?? clip;
+  const translation = $('imported-translation');
+  translation.textContent = imported?.translation ?? '';
+  translation.hidden = !translation.textContent;
   media.defaultPlaybackRate = playbackRate;
   media.playbackRate = playbackRate;
   $('audio-options').open = false;
   updateSeek();
   $('status').classList.remove('media-error');
-  $('status').textContent = '视频原声 · 单遍';
+  $('status').textContent = imported ? '已导入音频' : '视频原声 · 单遍';
   $('episode').textContent = 'Voice-' + String(index + 1).padStart(2, '0');
   $('title').textContent = title;
   renderTranscript();
   selectedWord = '';
   $('lookup-word').disabled = true;
-  $('selection-label').textContent = '';
   $('lookup-status').textContent = '';
   $('transcript-details').open = false;
   refreshStudy();
+  $('original').hidden = Boolean(imported);
+  $('compilation').hidden = Boolean(imported);
+  $('footer-original').hidden = Boolean(imported);
   $('original').href = 'https://www.bilibili.com/video/BV1U7411a7xG/?p=' + (index + 1);
   $('compilation').href = 'https://www.bilibili.com/video/BV1h94y1F7NH/?t=' + Math.floor(sourceStart);
+  $('footer-original').href = $('compilation').href;
   buttons.forEach((button, i) => button.setAttribute('aria-pressed', String(i === index)));
 }
 function showMediaError(message) {
@@ -820,6 +896,20 @@ for (const option of speedOptions) {
   };
 }
 const playButton = $('play');
+const getButton = $('mark-heard');
+function updateGetAvailability() {
+  getButton.disabled = document.body.dataset.view === 'home' &&
+    (heard.has(current) || !finishedTracks.has(current));
+}
+media.addEventListener('ended', () => {
+  if (document.body.dataset.view === 'queue') {
+    if (queuePosition + 1 < queue.length) playQueued(queuePosition + 1);
+    return;
+  }
+  finishedTracks.add(current);
+  updateGetAvailability();
+  if (looping) play({restart:true});
+});
 function updatePlayButton() {
   const paused = media.paused || media.ended;
   playButton.setAttribute('aria-label', paused ? '播放一遍' : '暂停');
@@ -841,7 +931,26 @@ function recordListening() {
   heard.add(current);
   heardDates[current] ??= new Date().toISOString();
 }
+function playQueued(position) {
+  if (position < 0 || position >= queue.length) return;
+  queuePosition = position;
+  select(queue[position]);
+  $('episode').textContent = 'ALL SENTENCES LISTENED TO';
+  $('transcript-details').open = true;
+  $('queue-prev').disabled = position === 0;
+  $('queue-next').disabled = position === queue.length - 1;
+  play({restart:true});
+}
+$('play-all').onclick = () => {
+  queue = tracks.flatMap((_, index) => heard.has(index) ? [index] : []);
+  if (!queue.length) return;
+  showScreen('queue');
+  playQueued(0);
+};
+$('queue-prev').onclick = () => playQueued(queuePosition - 1);
+$('queue-next').onclick = () => playQueued(queuePosition + 1);
 function refreshStudy() {
+  $('play-all').disabled = heard.size === 0;
   const dateLabel = $('listened-date');
   const recorded = heardDates[current];
   if (recorded) {
@@ -857,6 +966,7 @@ function refreshStudy() {
   $('words-count').textContent = words.length;
   $('vocabulary-total').textContent = words.length;
   $('sentences-total').textContent = heard.size;
+  updateGetAvailability();
   $('mark-heard').setAttribute('aria-pressed', String(heard.has(current)));
   $('mark-heard').textContent = document.body.dataset.view === 'home' ? 'Get' : (heard.has(current) ? 'Mark as unlistened' : '标为已听过');
   const heardOnly = document.body.dataset.view === 'sentences';
@@ -928,6 +1038,7 @@ const screenHeaders = {
   sentences: ['Sentences', 'Every sentence, worth another listen.'],
   originals: ['全部原声列表', ''],
   detail: ['Sentence detail', ''],
+  queue: ['All sentences listened to', ''],
   words: ['Words', 'Every word, a little more familiar.']
 };
 function showScreen(view) {
@@ -938,7 +1049,7 @@ function showScreen(view) {
   }
   if (view === 'home' && current !== homeTrack) select(homeTrack);
   document.body.dataset.view = view;
-  $('back-home').textContent = view === 'detail' ? 'Sentences' : 'Daily Voice';
+  $('back-home').textContent = ['detail','queue'].includes(view) ? 'Sentences' : 'Daily Voice';
   const [heading, description] = screenHeaders[view];
   $('screen-title').textContent = heading;
   $('screen-title').lang = view === 'originals' ? 'zh-CN' : 'en';
@@ -946,11 +1057,12 @@ function showScreen(view) {
   $('screen-description').textContent = description;
   $('words-panel').hidden = view !== 'words';
   $('words-mode').setAttribute('aria-expanded', String(view === 'words'));
-  $('transcript-details').open = view === 'detail';
+  $('transcript-details').open = view === 'detail' || view === 'queue';
+  if (view === 'home') $('episode').textContent = 'Voice-' + String(current + 1).padStart(2, '0');
   refreshStudy();
   window.scrollTo(0, 0);
 }
-$('back-home').onclick = () => showScreen(document.body.dataset.view === 'detail' ? 'sentences' : 'home');
+$('back-home').onclick = () => showScreen(['detail','queue'].includes(document.body.dataset.view) ? 'sentences' : 'home');
 $('sentences-mode').onclick = () => showScreen('sentences');
 $('originals-mode').onclick = event => {
   event.preventDefault();
@@ -959,6 +1071,7 @@ $('originals-mode').onclick = event => {
 $('words-mode').onclick = () => showScreen('words');
 $('mark-heard').onclick = () => {
   if (document.body.dataset.view === 'home') {
+    if (getButton.disabled) return;
     recordListening();
     saveStudy();
     const next = tracks.findIndex((_, index) => index > current && !heard.has(index));
@@ -972,6 +1085,7 @@ $('mark-heard').onclick = () => {
   }
   if (heard.has(current)) {
     heard.delete(current);
+    finishedTracks.delete(current);
     delete heardDates[current];
     words = words.filter(entry => entry.index !== current);
     renderTranscript();
@@ -988,7 +1102,7 @@ function wordKey(value) {
     .replace(/’/g, "'").replace(/\s+/g, ' ').toLowerCase();
 }
 function renderTranscript() {
-  const text = transcripts[current];
+  const text = transcripts[current] || '';
   const saved = words.filter(entry => entry.index === current).map(entry => wordKey(entry.word));
   const tokens = [...text.matchAll(/[A-Za-z0-9]+(?:['’\-][A-Za-z0-9]+)*/g)];
   const marked = new Set();
@@ -1015,6 +1129,7 @@ function renderTranscript() {
   });
   content.append(text.slice(offset));
   $('transcript').replaceChildren(content);
+  if (!text) $('transcript').textContent = '暂无英文听写稿。';
 }
 function lookupWord(value) {
   const key = wordKey(value);
@@ -1023,12 +1138,11 @@ function lookupWord(value) {
 document.addEventListener('selectionchange', () => {
   const selection = window.getSelection();
   const transcript = $('transcript');
-  if (!heard.has(current) || !$('transcript-details').open || !selection?.rangeCount ||
+  if (document.body.dataset.view !== 'detail' || !heard.has(current) || !transcripts[current] || !$('transcript-details').open || !selection?.rangeCount ||
       !transcript.contains(selection.anchorNode) || !transcript.contains(selection.focusNode)) return;
   const word = selection.toString().trim();
   if (!wordKey(word) || word.length > 120) return;
   selectedWord = word;
-  $('selection-label').textContent = word;
   $('lookup-word').disabled = false;
   $('lookup-status').textContent = '';
 });
@@ -1048,7 +1162,12 @@ function collectWord(value, status) {
   status.textContent = message + (ipa && gloss ? '' : (gloss ? '词典暂无音标。' : '词典暂无释义。'));
   return true;
 }
-$('lookup-word').onclick = () => collectWord(selectedWord, $('lookup-status'));
+$('lookup-word').onclick = () => {
+  if (collectWord(selectedWord, $('lookup-status'))) {
+    selectedWord = '';
+    $('lookup-word').disabled = true;
+  }
+};
 let dateTimer;
 function updateHomeDate() {
   const now = new Date();
@@ -1067,8 +1186,282 @@ window.addEventListener('focus', updateHomeDate);
 document.addEventListener('visibilitychange', () => {
   if (!document.hidden) updateHomeDate();
 });
+const importsDialog = $('import-dialog');
+const importsForm = $('import-form');
+const fields = importsForm.elements;
+const importedTracks = new Map();
+const builtInCount = tracks.length;
+let databasePromise;
+let previewAudioUrl = '';
+let prepared = null;
+let importing = false;
+
+function openAudioDatabase() {
+  databasePromise ??= new Promise((resolve, reject) => {
+    const request = indexedDB.open('daily-voice-imports', 1);
+    request.onupgradeneeded = () => request.result.createObjectStore('tracks', {keyPath:'index'});
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error);
+  });
+  return databasePromise;
+}
+
+async function savedImports() {
+  const db = await openAudioDatabase();
+  return new Promise((resolve, reject) => {
+    const transaction = db.transaction('tracks', 'readwrite');
+    const store = transaction.objectStore('tracks');
+    const request = store.getAll();
+    let records;
+    request.onsuccess = () => {
+      records = request.result;
+      let next = records.reduce((index, record) => Math.max(index, record.index + 1), builtInCount);
+      // The previous release had 20 built-in exercises. Higher slots were user imports.
+      for (const record of records) {
+        if (record.index < 20 || record.index >= builtInCount || record.builtInReplacement) continue;
+        const previousIndex = record.index;
+        store.delete(previousIndex);
+        record.index = next++;
+        record.previousIndex = previousIndex;
+        store.add(record);
+      }
+    };
+    transaction.oncomplete = () => resolve(records);
+    transaction.onabort = () => reject(transaction.error);
+  });
+}
+
+async function persistImport(record) {
+  const db = await openAudioDatabase();
+  return new Promise((resolve, reject) => {
+    const transaction = db.transaction('tracks', 'readwrite');
+    const store = transaction.objectStore('tracks');
+    if (record.isNew) store.add(record);
+    else store.put(record);
+    transaction.oncomplete = resolve;
+    transaction.onabort = () => reject(transaction.error);
+  });
+}
+
+function applyImport(record) {
+  const {index, title, transcript} = record;
+  const previous = importedTracks.get(index);
+  if (previous) URL.revokeObjectURL(previous.playbackUrl);
+  importedTracks.set(index, {...record, playbackUrl:URL.createObjectURL(record.blob)});
+  if (index >= tracks.length) {
+    tracks.push([title, null, '']);
+    transcripts.push(transcript);
+    buttons.push(createTrackButton(tracks[index], index));
+  }
+}
+
+function clearImportPreview() {
+  prepared = null;
+  $('preview-audio').pause();
+  $('preview-audio').removeAttribute('src');
+  if (previewAudioUrl) URL.revokeObjectURL(previewAudioUrl);
+  previewAudioUrl = '';
+  $('import-preview').hidden = true;
+}
+
+function importModeChanged() {
+  const replace = fields.mode.value === 'replace';
+  $('import-materials').hidden = replace;
+  $('import-target').hidden = !replace;
+  $('import-target').textContent = '替换：' + tracks[current][0] + '。已听状态会重置。';
+  clearImportPreview();
+}
+
+function setImportStatus(message) { $('import-status').textContent = message; }
+
+function setImportBusy(busy) {
+  importing = busy;
+  for (const control of importsForm.elements) control.disabled = busy;
+}
+
+function httpUrl(value) {
+  const url = new URL(value);
+  if (!['https:','http:'].includes(url.protocol) || url.username || url.password) throw Error('请输入有效的音频或字幕直链。');
+  return url.href;
+}
+
+async function fetchImport(value) {
+  const response = await fetch(httpUrl(value), {signal:AbortSignal.timeout(20000), credentials:'omit', referrerPolicy:'no-referrer'});
+  if (!response.ok) throw Error('链接返回 HTTP ' + response.status);
+  return response;
+}
+
+async function captionFromLink(url) {
+  if (!url) return '';
+  const response = await fetchImport(url);
+  if (response.headers.get('content-type')?.includes('text/html')) throw Error('请使用 TXT、SRT 或 VTT 文件直链。');
+  const caption = await response.text();
+  if (caption.length > 150000 || /<(?:!doctype|html)\b/i.test(caption)) throw Error('请使用较短的字幕文件。');
+  return caption.replace(/^\uFEFF?(?:WEBVTT.*)?$/m,'').split(/\r?\n/)
+    .filter(line => !/^\s*\d+\s*$|-->/.test(line))
+    .map(line => line.replace(/<[^>]+>/g,'').trim()).filter(Boolean).join('\n');
+}
+
+async function decodeAudio(blob) {
+  const context = new AudioContext();
+  try { return await context.decodeAudioData(await blob.arrayBuffer()); }
+  catch { throw Error('无法解码这段音频，请试试 MP3、WAV 或 M4A。'); }
+  finally { await context.close(); }
+}
+
+let modelModule;
+const languageModels = new Map();
+async function languagePipeline(task, model) {
+  modelModule ??= import('https://cdn.jsdelivr.net/npm/@xenova/transformers@2.17.2');
+  try {
+    const {pipeline, env} = await modelModule;
+    env.allowLocalModels = false;
+    env.backends.onnx.wasm.numThreads = 1;
+    if (!languageModels.has(model)) languageModels.set(model, pipeline(task, model, {quantized:true}));
+    return await languageModels.get(model);
+  } catch (error) {
+    languageModels.delete(model);
+    modelModule = null;
+    throw error;
+  }
+}
+
+async function transcribeAudio(decoded) {
+  const pcm = new OfflineAudioContext(1, Math.ceil(decoded.duration * 16000), 16000);
+  const input = pcm.createBufferSource();
+  input.buffer = decoded;
+  input.connect(pcm.destination);
+  input.start();
+  const rendered = await pcm.startRendering();
+  const transcribe = await languagePipeline('automatic-speech-recognition','Xenova/whisper-tiny.en');
+  const result = await transcribe(rendered.getChannelData(0), {chunk_length_s:25, stride_length_s:4});
+  return result.text.trim();
+}
+
+$('open-import').onclick = () => {
+  importsForm.reset();
+  setImportStatus('');
+  importModeChanged();
+  media.pause();
+  importsDialog.showModal();
+};
+fields.mode.onchange = importModeChanged;
+importsForm.addEventListener('input', event => {
+  if (!importing && ['file','audioUrl','title','transcriptUrl','translationUrl'].includes(event.target.name)) clearImportPreview();
+});
+$('close-import').onclick = () => importsDialog.close();
+importsDialog.addEventListener('cancel', event => { if (importing) event.preventDefault(); });
+importsDialog.addEventListener('close', clearImportPreview);
+
+importsForm.onsubmit = async event => {
+  event.preventDefault();
+  if (importing) return;
+  clearImportPreview();
+  const replace = fields.mode.value === 'replace';
+  const file = fields.file.files[0];
+  const audioUrl = fields.audioUrl.value.trim();
+  if (Boolean(file) === Boolean(audioUrl)) {
+    setImportStatus('请选择一个本地音频，或填写一个音频直链。');
+    return;
+  }
+  setImportBusy(true);
+  setImportStatus('正在读取音频…');
+  try {
+    const remote = file ? '' : httpUrl(audioUrl);
+    const blob = file || await (await fetchImport(remote)).blob();
+    if (!blob.size || blob.size > 30 * 1024 * 1024) throw Error('请选择不超过 30 MB 的音频。');
+    const decoded = await decodeAudio(blob);
+    const filename = file?.name || new URL(remote).pathname.split('/').pop();
+    const title = replace ? tracks[current][0] : (fields.title.value.trim() || filename?.replace(/\.[^.]+$/,'') || 'Imported sentence');
+    fields.transcript.value = '';
+    fields.translation.value = '';
+    prepared = {index:replace ? current : tracks.length, title, blob, replace, remote};
+    if (!replace) {
+      const notices = [];
+      try { fields.transcript.value = await captionFromLink(fields.transcriptUrl.value.trim()); }
+      catch { notices.push('英文字幕链接无法读取。'); }
+      try { fields.translation.value = await captionFromLink(fields.translationUrl.value.trim()); }
+      catch { notices.push('中文译文链接无法读取。'); }
+      if (!fields.transcript.value) {
+        setImportStatus('正在转写英文。首次使用需要联网下载模型…');
+        try { fields.transcript.value = await transcribeAudio(decoded); }
+        catch { notices.push('自动转写暂不可用，可以手动补录。'); }
+      }
+      if (!fields.translation.value && fields.transcript.value) {
+        setImportStatus('正在生成中文译文…');
+        try {
+          const translate = await languagePipeline('translation','Xenova/opus-mt-en-zh');
+          const result = await translate(fields.transcript.value);
+          fields.translation.value = result[0].translation_text;
+        } catch { notices.push('自动翻译暂不可用，可以手动补录。'); }
+      }
+      setImportStatus(notices.join(' ') || '请试听并核对稿件后保存。');
+    } else setImportStatus('请试听替换音频后保存。');
+    $('preview-transcript-label').hidden = replace;
+    $('preview-translation-label').hidden = replace;
+    previewAudioUrl = URL.createObjectURL(blob);
+    $('preview-audio').src = previewAudioUrl;
+    $('import-preview').hidden = false;
+  } catch (error) {
+    clearImportPreview();
+    setImportStatus(error instanceof TypeError ? '链接无法读取，站点可能限制跨域访问。请试试本地文件。' : error.message);
+  } finally { setImportBusy(false); }
+};
+
+$('save-import').onclick = async () => {
+  if (!prepared || importing) return;
+  setImportBusy(true);
+  try {
+    const {index, title, blob, remote, replace} = prepared;
+    const previous = importedTracks.get(index);
+    const transcript = replace ? transcripts[index] : fields.transcript.value.trim();
+    const translation = replace ? previous?.translation ?? '' : fields.translation.value.trim();
+    const record = {index, title, blob, remote, transcript, translation, isNew:!replace, builtInReplacement:replace && index < builtInCount, revision:crypto.randomUUID()};
+    await persistImport(record);
+    applyImport(record);
+    heard.delete(index);
+    words = words.filter(entry => entry.index !== index);
+    delete heardDates[index];
+    finishedTracks.delete(index);
+    importRevisions[index] = record.revision;
+    saveStudy();
+    homeTrack = index;
+    select(index);
+    importsDialog.close();
+  } catch { setImportStatus('保存失败。请检查浏览器存储是否可用，或试试较小的音频。'); }
+  finally { setImportBusy(false); }
+};
+
 updateHomeDate();
 const firstUnlistened = tracks.findIndex((_, index) => !heard.has(index));
 homeTrack = firstUnlistened === -1 ? 0 : firstUnlistened;
 select(homeTrack);
+if (typeof indexedDB !== 'undefined') savedImports().then(records => {
+  for (const record of records.sort((a,b) => a.index - b.index)) {
+    const from = record.previousIndex;
+    if (from !== undefined && importRevisions[from] === record.revision) {
+      if (heard.delete(from)) heard.add(record.index);
+      if (Object.hasOwn(heardDates, from)) {
+        heardDates[record.index] = heardDates[from];
+        delete heardDates[from];
+      }
+      words = words.map(entry => entry.index === from ? {...entry, index:record.index} : entry);
+      delete importRevisions[from];
+      importRevisions[record.index] = record.revision;
+    }
+    applyImport(record);
+    if (importRevisions[record.index] !== record.revision) {
+      heard.delete(record.index);
+      delete heardDates[record.index];
+      importRevisions[record.index] = record.revision;
+    }
+  }
+  if (records.length) {
+    saveStudy();
+    const next = tracks.findIndex((_, index) => !heard.has(index));
+    homeTrack = next === -1 ? 0 : next;
+    select(homeTrack);
+  }
+  $('open-import').disabled = false;
+}).catch(() => { $('open-import').title = '浏览器存储不可用'; });
 </script>
