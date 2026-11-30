@@ -490,7 +490,7 @@ body[data-view=queue] #episode { font-size:11px; letter-spacing:.8px; }
 <button id="sentences-mode" type="button"><span>LISTENING</span><strong>Sentences</strong><small lang="en">Revisit past clips</small></button>
 <button id="words-mode" type="button" aria-expanded="false" aria-controls="words-panel"><span>VOCABULARY · <b id="words-count">0</b></span><strong>Words</strong><small lang="en">Review saved words</small></button>
 </div><p class="originals-link"><a href="#originals" id="originals-mode" lang="en">View all recordings</a></p></section>
-<footer>分享版内置 20 道改写练习和合成语音。B 站入口可打开原声。<a href="https://gerrardynwa.github.io/2020/02/14/daily-english-dictation/" target="_blank" rel="noopener">主题参考</a> · <a href="https://github.com/skywind3000/ECDICT" target="_blank" rel="noopener">词典来源 ECDICT</a></footer>
+<footer>分享版内置 20 道改写练习和合成语音。<a id="footer-original" target="_blank" rel="noopener">B 站入口可打开原声</a>。<a href="https://gerrardynwa.github.io/2020/02/14/daily-english-dictation/" target="_blank" rel="noopener">主题参考</a> · <a href="https://github.com/skywind3000/ECDICT" target="_blank" rel="noopener">词典来源 ECDICT</a></footer>
 </main>
 <!-- Noto Sans SC font license
 Copyright 2014-2021 Adobe (http://www.adobe.com/), with Reserved Font Name 'Source'
@@ -791,6 +791,7 @@ function select(index) {
   refreshStudy();
   $('original').href = 'https://www.bilibili.com/video/BV1U7411a7xG/?p=' + (index + 1);
   $('compilation').href = 'https://www.bilibili.com/video/BV1h94y1F7NH/?t=' + Math.floor(sourceStart);
+  $('footer-original').href = $('compilation').href;
   buttons.forEach((button, i) => button.setAttribute('aria-pressed', String(i === index)));
 }
 function showMediaError(message) {
