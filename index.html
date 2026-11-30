@@ -385,6 +385,26 @@ footer a, .links a { color:inherit; }
   color:#B8BDC7;
   font:400 12px/17.55px Outfit,"Avenir Next","PingFang SC",system-ui,sans-serif;
 }
+
+#play-all { display:none; }
+body[data-view=sentences] main { padding-bottom:86px; }
+body[data-view=sentences] #play-all {
+  display:block; position:fixed; z-index:3; bottom:max(16px, env(safe-area-inset-bottom));
+  left:50%; transform:translateX(-50%); width:min(calc(100% - 32px),372px);
+  min-height:46px; border:0; border-radius:10px; background:#1C1F28; color:white;
+}
+body[data-view=queue] { background:#F4F5FA; }
+body[data-view=queue] header { display:none; }
+body[data-view=queue] #player-card { padding:0; background:transparent; }
+body[data-view=queue] .track-heading { padding:4px 8px 20px; }
+body[data-view=queue] #listened-date { display:block; color:#B8BDC7; font-size:13px; margin-top:7px; }
+body[data-view=queue] .playback-surface { background:white; border-radius:20px 20px 0 0; padding:16px 20px 10px; }
+body[data-view=queue] .player-actions { margin:12px 0 14px; }
+body[data-view=queue] #status:not(.media-error) { position:absolute; clip-path:inset(50%); }
+body[data-view=queue] :is(#restart,#loop,#mark-heard,#episode-vocabulary,.links,.lookup-row,.lookup-hint,#lookup-status) { display:none; }
+#queue-prev, #queue-next { display:none; }
+body[data-view=queue] .player-actions :is(#queue-prev,#queue-next) { display:grid; }
+body[data-view=queue] #episode { font-size:11px; letter-spacing:.8px; }
 </style>
 <body data-view="home">
 <main>
@@ -413,7 +433,9 @@ footer a, .links a { color:inherit; }
 </clipPath>
 </defs>
 </svg></button>
+<button id="queue-prev" type="button" aria-label="Previous sentence">⏮</button>
 <button id="play" type="button" aria-label="播放一遍"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M8 5v14l12-7z"/></svg></button>
+<button id="queue-next" type="button" aria-label="Next sentence">⏭</button>
 <button id="loop" type="button" aria-label="循环播放" aria-pressed="false"><svg aria-hidden="true" focusable="false" width="42" height="42" viewBox="0 0 42 42" fill="none" xmlns="http://www.w3.org/2000/svg">
 <circle cx="21" cy="21" r="21" fill="#EAECF3"/>
 <g clip-path="url(#clip0_1_86)">
@@ -460,7 +482,7 @@ footer a, .links a { color:inherit; }
 </div></section>
 <aside id="sentences-panel"><h2 id="list-title" lang="en">Sentences <span class="list-count" id="sentences-total">0</span></h2>
 <p id="nothing-heard" hidden>还没有标记为已听过的题目。</p>
-<div class="items" id="items"></div></aside>
+<div class="items" id="items"></div><button id="play-all" type="button" lang="en" disabled>Play All</button></aside>
 </div>
 <section class="collection" aria-labelledby="collection-title">
 <h2 id="collection-title" lang="en">Your collection</h2>
@@ -713,6 +735,8 @@ let current = 0;
 let homeTrack = 0;
 let looping = false;
 const finishedTracks = new Set();
+let queue = [];
+let queuePosition = 0;
 const media = $('audio');
 const buttons = tracks.map(([title], index) => {
   const button = document.createElement('button');
@@ -826,6 +850,10 @@ function updateGetAvailability() {
     (heard.has(current) || !finishedTracks.has(current));
 }
 media.addEventListener('ended', () => {
+  if (document.body.dataset.view === 'queue') {
+    if (queuePosition + 1 < queue.length) playQueued(queuePosition + 1);
+    return;
+  }
   finishedTracks.add(current);
   updateGetAvailability();
   if (looping) play({restart:true});
@@ -851,7 +879,26 @@ function recordListening() {
   heard.add(current);
   heardDates[current] ??= new Date().toISOString();
 }
+function playQueued(position) {
+  if (position < 0 || position >= queue.length) return;
+  queuePosition = position;
+  select(queue[position]);
+  $('episode').textContent = 'ALL SENTENCES LISTENED TO';
+  $('transcript-details').open = true;
+  $('queue-prev').disabled = position === 0;
+  $('queue-next').disabled = position === queue.length - 1;
+  play({restart:true});
+}
+$('play-all').onclick = () => {
+  queue = tracks.flatMap((_, index) => heard.has(index) ? [index] : []);
+  if (!queue.length) return;
+  showScreen('queue');
+  playQueued(0);
+};
+$('queue-prev').onclick = () => playQueued(queuePosition - 1);
+$('queue-next').onclick = () => playQueued(queuePosition + 1);
 function refreshStudy() {
+  $('play-all').disabled = heard.size === 0;
   const dateLabel = $('listened-date');
   const recorded = heardDates[current];
   if (recorded) {
@@ -939,6 +986,7 @@ const screenHeaders = {
   sentences: ['Sentences', 'Every sentence, worth another listen.'],
   originals: ['全部原声列表', ''],
   detail: ['Sentence detail', ''],
+  queue: ['All sentences listened to', ''],
   words: ['Words', 'Every word, a little more familiar.']
 };
 function showScreen(view) {
@@ -949,7 +997,7 @@ function showScreen(view) {
   }
   if (view === 'home' && current !== homeTrack) select(homeTrack);
   document.body.dataset.view = view;
-  $('back-home').textContent = view === 'detail' ? 'Sentences' : 'Daily Voice';
+  $('back-home').textContent = ['detail','queue'].includes(view) ? 'Sentences' : 'Daily Voice';
   const [heading, description] = screenHeaders[view];
   $('screen-title').textContent = heading;
   $('screen-title').lang = view === 'originals' ? 'zh-CN' : 'en';
@@ -957,11 +1005,12 @@ function showScreen(view) {
   $('screen-description').textContent = description;
   $('words-panel').hidden = view !== 'words';
   $('words-mode').setAttribute('aria-expanded', String(view === 'words'));
-  $('transcript-details').open = view === 'detail';
+  $('transcript-details').open = view === 'detail' || view === 'queue';
+  if (view === 'home') $('episode').textContent = 'Voice-' + String(current + 1).padStart(2, '0');
   refreshStudy();
   window.scrollTo(0, 0);
 }
-$('back-home').onclick = () => showScreen(document.body.dataset.view === 'detail' ? 'sentences' : 'home');
+$('back-home').onclick = () => showScreen(['detail','queue'].includes(document.body.dataset.view) ? 'sentences' : 'home');
 $('sentences-mode').onclick = () => showScreen('sentences');
 $('originals-mode').onclick = event => {
   event.preventDefault();
@@ -1036,7 +1085,7 @@ function lookupWord(value) {
 document.addEventListener('selectionchange', () => {
   const selection = window.getSelection();
   const transcript = $('transcript');
-  if (!heard.has(current) || !$('transcript-details').open || !selection?.rangeCount ||
+  if (document.body.dataset.view !== 'detail' || !heard.has(current) || !$('transcript-details').open || !selection?.rangeCount ||
       !transcript.contains(selection.anchorNode) || !transcript.contains(selection.focusNode)) return;
   const word = selection.toString().trim();
   if (!wordKey(word) || word.length > 120) return;
