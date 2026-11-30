@@ -443,7 +443,6 @@ body[data-view=queue] #player-card #title { font-size:32px; line-height:42px; fo
 #import-status { margin:6px 0 12px; font-size:13px; color:var(--muted); }
 #import-dialog button { min-height:36px; }
 #close-import { margin-top:10px; }
-#imported-translation { margin-top:14px; color:var(--muted); white-space:pre-wrap; font-size:14px; }
 
 #retry-audio { margin:12px 0 0; }
 #queue-complete { margin:24px 0 0; padding:28px 20px 24px; border-radius:20px; background:#FFF; }
@@ -451,10 +450,6 @@ body[data-view=queue] #player-card #title { font-size:32px; line-height:42px; fo
 #queue-complete-copy { margin:0 0 16px; white-space:pre-line; color:#B8BDC7; font-size:14px; line-height:21px; }
 #queue-return { width:100%; min-height:48px; border:0; border-radius:10px; background:#1C1F28; color:#FFF; }
 #queue-replay { font:600 16px/20px Outfit,sans-serif; }
-body[data-view=queue][data-queue-source=listened] #transcript-details { border-radius:0; padding-bottom:0; }
-body[data-view=queue][data-queue-source=listened] #translation-details { margin:0; padding-top:15px; border-radius:0 0 20px 20px; }
-body[data-view=queue][data-queue-source=listened] #translation-details > #imported-translation { margin-top:0; }
-body[data-view=queue][data-queue-source=listened] #translation-details > summary { display:none; }
 body[data-view=detail] .track-heading #episode { margin-bottom:8px; }
 body[data-view=detail] .track-heading #listened-date { margin-top:8px; }
 body[data-audio=loading] #status { position:static; clip-path:none; color:#B8BDC7; }
@@ -535,7 +530,7 @@ body[data-view=home][data-home-navigation=true] .player-actions :is(#queue-prev,
   content:''; flex:none; border-inline:6px solid transparent; border-top:8px solid #1C1F28;
 }
 #translation-details[open] > summary::after { transform:rotate(180deg); }
-#translation-details > #imported-translation { margin:15px 0 0; color:#5D687D; font-size:13px; line-height:20px; }
+#imported-translation { margin:15px 0 0; white-space:pre-wrap; color:#5D687D; font-size:13px; line-height:20px; }
 body[data-view=detail] #lookup-word { width:62px; height:32px; min-height:32px; padding-inline:8px; border-radius:8px; font-weight:500; line-height:15px; letter-spacing:0; white-space:nowrap; }
 body[data-view=detail] #lookup-word:not(:disabled) { border:0; box-shadow:inset 0 0 0 1px #5D687D; background:#1C1F28; color:#FFF; }
 body[data-view=detail] .lookup-hint { color:#B8BDC7; font-size:12px; line-height:18px; text-align:right; }
@@ -1030,6 +1025,11 @@ function toggleQueueContent() {
     $('date-slot').append(dateElement);
     $('study-slot').append(studyForm);
   }
+  if (audioOnly) return;
+  const combined = document.body.dataset.view === 'queue' && queueSource === 'listened';
+  const translationDetails = $('translation-details');
+  (combined ? $('transcript-details') : translationDetails).append($('imported-translation'));
+  translationDetails.hidden = combined;
 }
 const media = $('audio');
 function createTrackButton([title], index) {
@@ -1300,15 +1300,14 @@ function playQueued(position, autoplay = true, seconds = 0) {
   if (seconds && Number.isFinite(media.duration)) media.currentTime = Math.min(seconds, media.duration);
   $('episode').textContent = queueSource === 'listened' ? 'LISTENED SENTENCES' : 'ALL RECORDINGS';
   $('transcript-details').open = queueSource === 'listened';
-  $('translation-details').open = queueSource === 'listened';
   $('queue-prev').setAttribute('aria-label','Previous sentence');
   $('queue-next').setAttribute('aria-label','Next sentence');
   $('queue-prev').disabled = position === 0;
   $('queue-next').disabled = position === queue.length - 1;
   $('queue-complete-copy').textContent = queueSource === 'listened'
-    ? '已听列表已播放完毕。\n可重播本队列，或返回已听列表。'
+    ? '已听列表已播放完毕。\n可重播本队列，或返回首页继续听。'
     : '全部列表已播放完毕。\n可重播本队列，或返回全部目录。';
-  $('queue-return').textContent = queueSource === 'listened' ? 'Back to listened' : 'Back to all recordings';
+  $('queue-return').textContent = queueSource === 'listened' ? 'Back to home' : 'Back to all recordings';
   if (autoplay) play({restart:true});
   saveQueue();
 }
@@ -1330,7 +1329,10 @@ function queueBack() {
 $('play-all').onclick = () => startQueue(document.body.dataset.view === 'sentences' ? 'listened' : 'all', 0, true);
 $('queue-prev').onclick = () => document.body.dataset.view === 'home' ? moveHome('previous') : playQueued(queuePosition - 1);
 $('queue-next').onclick = () => document.body.dataset.view === 'home' ? moveHome('next') : playQueued(queuePosition + 1);
-$('queue-return').onclick = queueBack;
+$('queue-return').onclick = () => {
+  if (queueSource === 'listened') navigate('home');
+  else queueBack();
+};
 media.addEventListener('pause', saveQueue);
 window.addEventListener('pagehide', saveQueue);
 function restoreRoute() {
@@ -1522,6 +1524,7 @@ function unmarkListening() {
 $('home-unmark-heard').onclick = () => {
   if (document.body.dataset.view !== 'home' || !heard.has(current)) return;
   if (!unmarkListening()) return;
+  finishedTracks.add(current);
   resetPlaybackPosition();
   refreshStudy();
 };
