@@ -462,8 +462,8 @@ body:is([data-audio=loading],[data-audio=error]) #seek { visibility:hidden; }
 #queue-prev svg { transform:translateX(.5px); }
 #queue-next svg { transform:translateX(-.5px); }
 
-body[data-view=home][data-home-navigation=true] .player-actions :is(#restart,#loop) { display:none; }
-body[data-view=home][data-home-navigation=true] .player-actions :is(#queue-prev,#queue-next) { display:grid; }
+body[data-view=home][data-listened=true] .player-actions :is(#restart,#loop) { display:none; }
+body[data-view=home][data-listened=true] .player-actions :is(#queue-prev,#queue-next) { display:grid; }
 body[data-view=home][data-listened=true] #mark-heard:disabled { background:#EAECF3; color:#1C1F28; }
 #lookup-panel { width:min(100%,402px); max-width:100%; max-height:80vh; margin:auto auto 0;
   box-sizing:border-box; padding:32px 24px max(24px,env(safe-area-inset-bottom)); border:0; border-radius:24px 24px 0 0; color:#1C1F28; background:#FFF; }
@@ -508,8 +508,8 @@ body[data-view=home][data-listened=true] #player-card { padding-bottom:20px; }
 body[data-view=home] #mark-heard:disabled,
 body[data-view=home][data-listened=true] #mark-heard:disabled { background:#B8B9BD; color:#FFF; }
 
-body[data-view=home][data-home-navigation=true] .player-actions :is(#queue-prev,#queue-next) { position:relative; }
-body[data-view=home][data-home-navigation=true] .player-actions :is(#queue-prev,#queue-next)::after {
+body[data-view=home][data-listened=true] .player-actions :is(#queue-prev,#queue-next) { position:relative; }
+body[data-view=home][data-listened=true] .player-actions :is(#queue-prev,#queue-next)::after {
   content:attr(aria-label); position:absolute; inset:calc(100% + 9px) auto auto 50%; transform:translateX(-50%);
   font-size:12px; white-space:nowrap; color:#B8BDC7;
 }
@@ -1201,7 +1201,6 @@ media.addEventListener('ended', () => {
   }
   finishedTracks.add(current);
   updateGetAvailability();
-  updateHomeNavigation();
   if (looping) play({restart:true});
 });
 function updatePlayButton() {
@@ -1254,8 +1253,9 @@ function homeNeighbors() {
   };
 }
 function moveHome(direction) {
+  if (!heard.has(current)) return;
   const target = homeNeighbors()[direction];
-  if (target === -1 || !(heard.has(current) || finishedTracks.has(current))) return;
+  if (target === -1) return;
   homeTrack = target;
   writeState('localStorage', 'daily-voice-home', homeTrack);
   select(target);
@@ -1264,11 +1264,10 @@ function updateHomeNavigation() {
   const isHome = document.body.dataset.view === 'home';
   const listened = heard.has(current);
   document.body.dataset.listened = String(listened);
-  const {previous, next} = homeNeighbors();
   if (!isHome) return;
-  document.body.dataset.homeNavigation = String(listened || finishedTracks.has(current));
-  $('queue-prev').disabled = previous === -1;
-  $('queue-next').disabled = next === -1;
+  const {previous, next} = homeNeighbors();
+  $('queue-prev').disabled = !listened || previous === -1;
+  $('queue-next').disabled = !listened || next === -1;
   $('queue-prev').setAttribute('aria-label', previous === -1 ? '暂无上一条' : '上一条已听');
   $('queue-next').setAttribute('aria-label', next === -1 ? '没有未听句子' : '下一条未听');
 }
