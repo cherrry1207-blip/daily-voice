@@ -276,7 +276,7 @@ body[data-view=sentences] #sentences-panel { padding-bottom:20px; }
 .sentence-row-text .num::before {
   content:""; flex:0 0 5px; height:5px; border-radius:50%; background:#B2B3B8;
 }
-.items button[data-listened=true] .num::before { background:#38D219; }
+.items button[data-listened=true] .num::before { background:#8DBBE9; }
 
 .sentence-row-text strong { font-size:17px; overflow-wrap:anywhere; }
 .word-entry { align-items:center; gap:12px; padding:14px 24px 14px 20px; min-height:78px; }
@@ -289,15 +289,14 @@ body[data-view=detail] .track-heading { padding:4px 8px 28px 0; }
 body[data-view=detail] #listened-date { display:block; margin-top:7px; color:#B8BDC7; font-size:13px; }
 body[data-view=detail] .playback-surface {
   position:relative; background:white; border-radius:20px 20px 0 0;
-  --detail-badge-height:32px;
-  padding:calc(var(--detail-badge-height) + 20px) 20px 18px;
+  padding:32px 20px 18px;
 }
 body[data-view=detail] .player-actions { margin:0 0 30px; padding-inline:10px; }
 body[data-view=detail] #status:not(.media-error) { position:absolute; clip-path:inset(50%); }
-body[data-view=detail] #mark-heard, #queue-mark-heard {
+#queue-mark-heard {
   position:absolute; inset:0 0 auto auto; width:auto; margin:0; padding:0 10px; height:var(--detail-badge-height); min-height:0;
   border-radius:0 20px 0 14px;
-  background:#E7F2FF; color:#A9D4FF; font-size:13px;
+  border:0; background:#E9EFFC; color:#A9BBD9; font-size:13px;
 }
 #study-form { margin:0; }
 #transcript-details { margin:0; padding:16px 20px 20px; background:white; border-radius:0 0 20px 20px; border-top:1px solid var(--line); }
@@ -340,7 +339,7 @@ h2, h3, strong, b, summary { font-weight: 500; }
 .collection-label, #episode,
 #listened-date, .num, .phonetic, .word-gloss { font-weight: 300; }
 .player-actions #restart, .player-actions #loop { width:42px; background:transparent; }
-.player-actions #restart svg, .player-actions #loop svg { width:42px; height:42px; }
+.player-actions #restart > svg, .player-actions #loop > svg { width:42px; height:42px; }
 .player-actions #loop[aria-pressed=true] { background:transparent; }
 .player-actions #loop[aria-pressed=true] circle { fill:#ffe95d; }
 #transcript { font-weight:300; }
@@ -417,8 +416,7 @@ body[data-view=queue][data-queue-source=all] .playback-surface {
   position:relative; border-radius:20px; --detail-badge-height:32px;
   padding-top:calc(var(--detail-badge-height) + 20px);
 }
-#queue-mark-heard { border:0; }
-#queue-mark-heard:disabled { opacity:1; background:#F0F1F6; color:#B8BDC7; }
+#queue-mark-heard[aria-pressed=true] { background:#E5EEFD; }
 body[data-view=queue] .player-actions { margin:0 0 30px; padding-inline:20px; }
 .playback-surface .audio-bar { height:24px; min-height:24px; grid-template-rows:24px; }
 body[data-view=home] .player-actions { margin:29px 0 38px; padding-inline:20px; }
@@ -546,7 +544,7 @@ body[data-view=detail] .lookup-hint { color:#B8BDC7; font-size:12px; line-height
   display:grid; padding:36px 24px 32px; margin:0; color:#1C1F28;
   font:400 14px/21px Outfit,sans-serif;
 }
-.empty-state .empty-count { margin:0 0 24px; color:#B8BDC7; font:600 40px/48px Outfit,sans-serif; }
+.empty-state .empty-count { margin:0 0 24px; color:#CBD4E6; font:600 40px/48px Outfit,sans-serif; }
 .empty-state:is(#empty-recordings,#nothing-heard,#words-empty) h2 { margin:0 0 18px; font:600 24px/30px Outfit,sans-serif; }
 .empty-state .empty-copy { margin:0 0 16px; color:#B8BDC7; }
 .empty-state button { width:100%; min-height:48px; border:0; border-radius:10px; background:#1C1F28; color:white; }
@@ -586,18 +584,21 @@ body[data-view=originals] #list-title { color:#1C1F28; font:600 17px/24px Outfit
 <div class="playback-surface">
 <p id="status" role="status"></p><button id="retry-audio" type="button" hidden>Retry</button>
 <div class="row player-actions">
-<button id="restart" type="button" aria-label="从头播放"><svg aria-hidden="true" focusable="false" width="42" height="42" viewBox="0 0 42 42" fill="none" xmlns="http://www.w3.org/2000/svg">
+<button id="restart" type="button" aria-label="后退 10 秒"><svg aria-hidden="true" focusable="false" width="42" height="42" viewBox="0 0 42 42" fill="none" xmlns="http://www.w3.org/2000/svg">
 <circle cx="21" cy="21" r="21" fill="#EAECF3"/>
-<g clip-path="url(#clip0_1_73)">
-<path d="M13.436 22.982C13.9068 24.6215 14.9295 26.0562 16.3376 27.0524C17.7456 28.0486 19.456 28.5475 21.1899 28.4679C22.9239 28.3883 24.5793 27.7347 25.8863 26.6138C27.1934 25.4929 28.0751 23.9707 28.3877 22.2952C28.7003 20.6197 28.4255 18.8898 27.608 17.3871C26.7905 15.8845 25.4785 14.6979 23.8858 14.0205C22.293 13.3432 20.5135 13.2151 18.8371 13.6571C17.1607 14.0991 15.6862 15.0852 14.654 16.4546" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="#1C1F28"/>
-<path d="M14.5564 13L14.2241 16.582" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="#1C1F28"/>
-<path d="M17.7717 16.9085L14.1832 16.6564" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="#1C1F28"/>
+<svg x="8" y="8" width="26" height="26" viewBox="0 0 22 22" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g clip-path="url(#clip0_17_22)">
+<path d="M4.04649 7.40957C3.1654 9.00048 2.8548 10.8531 3.16529 12.6656C3.47578 14.4782 4.38906 16.1437 5.75632 17.3909C7.12358 18.6381 8.86423 19.3933 10.6946 19.5337C12.525 19.674 14.3373 19.1911 15.8361 18.1637C17.3349 17.1363 18.432 15.6248 18.9484 13.8757C19.4649 12.1266 19.3704 10.2429 18.6804 8.53153C17.9903 6.82015 16.7453 5.38201 15.1482 4.45142C13.5512 3.52082 11.6962 3.15265 9.8856 3.40688" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="#1C1F28"/>
+<path d="M10.6654 5.11976L9.98803 1.51209C9.90192 1.05351 9.31718 0.907712 9.02586 1.27219L7.2409 3.5054C7.03045 3.7687 7.10681 4.15795 7.40113 4.32224L9.86347 5.6967C10.2673 5.9221 10.7508 5.57427 10.6654 5.11976Z" fill="#1C1F28"/>
+<path d="M12.7802 15.1048C12.2406 15.1048 11.7517 14.9587 11.3136 14.6667C10.8755 14.3746 10.5294 13.9682 10.2755 13.4476C10.0279 12.9206 9.90405 12.3143 9.90405 11.6286C9.90405 10.9365 10.0279 10.3333 10.2755 9.81904C10.5231 9.2984 10.8628 8.89523 11.2945 8.60951C11.7263 8.31745 12.2152 8.17142 12.7612 8.17142C13.3136 8.17142 13.8056 8.31745 14.2374 8.60951C14.6691 8.89523 15.0088 9.2984 15.2564 9.81904C15.5104 10.3397 15.6374 10.946 15.6374 11.6381C15.6374 12.3301 15.5104 12.9365 15.2564 13.4571C15.0088 13.9778 14.6691 14.3841 14.2374 14.6762C13.812 14.9619 13.3263 15.1048 12.7802 15.1048ZM12.7707 13.7809C13.0501 13.7809 13.2914 13.7016 13.4945 13.5428C13.6977 13.3778 13.8533 13.1365 13.9612 12.819C14.0755 12.4952 14.1326 12.1016 14.1326 11.6381C14.1326 11.1682 14.0755 10.7746 13.9612 10.4571C13.8533 10.1397 13.6977 9.90158 13.4945 9.74285C13.2914 9.57777 13.0469 9.49523 12.7612 9.49523C12.4882 9.49523 12.2469 9.57459 12.0374 9.73332C11.8342 9.89205 11.6787 10.1301 11.5707 10.4476C11.4628 10.7651 11.4088 11.1587 11.4088 11.6286C11.4088 12.0984 11.4628 12.4921 11.5707 12.8095C11.6787 13.127 11.8342 13.3682 12.0374 13.5333C12.2469 13.6984 12.4914 13.7809 12.7707 13.7809Z" fill="#1C1F28"/>
+<path d="M7.48567 15V8.27618H8.97138V15H7.48567ZM6.19043 9.54285V8.27618H8.87614V9.54285H6.19043Z" fill="#1C1F28"/>
 </g>
 <defs>
-<clipPath id="clip0_1_73">
-<rect width="22" height="22" fill="white" transform="translate(10 10)"/>
+<clipPath id="clip0_17_22">
+<rect width="22" height="22" fill="white"/>
 </clipPath>
 </defs>
+</svg>
 </svg></button>
 <button id="queue-prev" type="button" aria-label="Previous sentence"><svg aria-hidden="true" focusable="false" width="22" height="22" viewBox="0 0 22 22" fill="none" xmlns="http://www.w3.org/2000/svg">
 <path d="M4 3V19" stroke-width="2" stroke-linejoin="round" stroke="#1C1F28"/>
@@ -1220,7 +1221,11 @@ playButton.onclick = () => {
   if (media.paused || media.ended) play();
   else media.pause();
 };
-$('restart').onclick = () => play({restart:true});
+$('restart').onclick = () => {
+  media.currentTime = Math.max(0, media.currentTime - 10);
+  updateSeek();
+  rememberPosition();
+};
 $('loop').onclick = () => {
   setLoop(!looping);
   if (looping && (media.paused || media.ended)) play();
@@ -1399,13 +1404,13 @@ function refreshStudy() {
   updateGetAvailability();
   const queueMark = $('queue-mark-heard');
   queueMark.hidden = document.body.dataset.view !== 'queue' || queueSource !== 'all';
-  queueMark.disabled = heard.has(current);
-  queueMark.textContent = queueMark.disabled ? 'Listened' : 'Mark as listened';
-  $('mark-heard').setAttribute('aria-pressed', String(heard.has(current)));
-  $('home-unmark-heard').hidden = document.body.dataset.view !== 'home' || !heard.has(current);
-  $('mark-heard').textContent = document.body.dataset.view === 'home' ?
-    (heard.has(current) ? 'Listened' : 'Mark as listened') :
-    (heard.has(current) ? 'Mark as unlistened' : 'Mark as listened');
+  const listened = heard.has(current);
+  queueMark.setAttribute('aria-pressed', String(listened));
+  queueMark.textContent = listened ? 'Mark as unlistened' : 'Mark as listened';
+  getButton.hidden = document.body.dataset.view !== 'home';
+  getButton.setAttribute('aria-pressed', String(listened));
+  getButton.textContent = listened ? 'Listened' : 'Mark as listened';
+  $('home-unmark-heard').hidden = getButton.hidden || !listened;
   updateHomeNavigation();
   const heardOnly = document.body.dataset.view === 'sentences';
   $('nothing-heard').hidden = !heardOnly || heard.size > 0;
@@ -1543,29 +1548,17 @@ $('home-unmark-heard').onclick = () => {
   refreshStudy();
 };
 $('queue-mark-heard').onclick = () => {
-  if (document.body.dataset.view !== 'queue' || queueSource !== 'all' || heard.has(current)) return;
-  if (recordListening()) refreshStudy();
+  if (document.body.dataset.view !== 'queue' || queueSource !== 'all') return;
+  const saved = heard.has(current) ? unmarkListening() : recordListening();
+  if (saved) refreshStudy();
 };
-$('mark-heard').onclick = () => {
-  if (document.body.dataset.view === 'home') {
-    if (getButton.disabled) return;
-    if (!recordListening()) return;
-    if (looping) {
-      setLoop(false);
-      resetPlaybackPosition();
-    }
-    refreshStudy();
-    return;
+getButton.onclick = () => {
+  if (document.body.dataset.view !== 'home' || getButton.disabled || !recordListening()) return;
+  if (looping) {
+    setLoop(false);
+    resetPlaybackPosition();
   }
-  if (heard.has(current)) {
-    if (!unmarkListening()) return;
-    homeTrack = current;
-    history.replaceState(null, '', '#sentences');
-    showScreen('sentences');
-  } else {
-    recordListening();
-    refreshStudy();
-  }
+  refreshStudy();
 };
 function wordKey(value) {
   return value.trim().replace(/^[^A-Za-z0-9]+|[^A-Za-z0-9]+$/g, '')
