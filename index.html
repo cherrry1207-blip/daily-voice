@@ -561,7 +561,7 @@ body[data-view=words] main:has(#empty-words-count:not([hidden])) {
   padding-bottom:max(40px, env(safe-area-inset-bottom));
 }
 body[data-view=words] main:has(#empty-words-count:not([hidden])) footer {
-  margin-top:auto; padding-top:24px;
+  margin-top:auto; padding-top:var(--credit-gap, 24px);
 }
 body:is([data-view=sentences],[data-view=originals]) main {
   padding-bottom:calc(80px + var(--play-all-bottom));
@@ -573,7 +573,17 @@ body:is([data-view=sentences],[data-view=originals]) #play-all-bar:has(#play-all
 #empty-play-all { display:none; margin:42px 0 0; text-align:center; }
 body:is([data-view=sentences],[data-view=originals]) #empty-play-all:not([hidden]) { display:block; }
 .design-credit { color:#C5CAD3; }
-body:not([data-view=home]) footer { margin:42px 0 0; }
+body:not([data-view=home]) footer { margin:var(--credit-gap, 42px) 0 0; }
+main { --long-credit-gap:100px; }
+main[data-long-page] { --credit-gap:var(--long-credit-gap); }
+body[data-view=queue][data-queue-source=all] main {
+  display:flex; flex-direction:column; box-sizing:border-box;
+  min-height:100vh; min-height:100dvh;
+  padding-bottom:max(50px, env(safe-area-inset-bottom));
+}
+body[data-view=queue][data-queue-source=all] footer {
+  margin-top:auto; padding-top:var(--credit-gap, 42px);
+}
 
 @media (max-width:360px) {
   body[data-view=home] main { padding-top:24px; }
@@ -2064,6 +2074,27 @@ $('save-import').onclick = async () => {
   finally { setImportBusy(false); }
 };
 
+const pageMain = document.querySelector('main');
+const pageFooter = pageMain.querySelector('footer');
+const contentSections = [...pageMain.children].filter(section => section !== pageFooter);
+function updateCreditSpacing() {
+  const mainTop = pageMain.getBoundingClientRect().top;
+  const contentBottom = Math.max(0, ...contentSections
+    .filter(section => section.getClientRects().length)
+    .map(section => section.getBoundingClientRect().bottom - mainTop));
+  const bottomPadding = parseFloat(getComputedStyle(pageMain).paddingBottom) || 0;
+  const footerHeight = parseFloat(getComputedStyle(pageFooter).lineHeight) || 18;
+  const longGap = parseFloat(getComputedStyle(pageMain).getPropertyValue('--long-credit-gap'));
+  const viewportHeight = document.documentElement.clientHeight || window.innerHeight;
+  const needsScroll = contentBottom + longGap + footerHeight + bottomPadding > viewportHeight;
+  pageMain.toggleAttribute('data-long-page', document.body.dataset.view !== 'home' && needsScroll);
+}
+if (typeof ResizeObserver !== 'undefined') {
+  const creditObserver = new ResizeObserver(updateCreditSpacing);
+  for (const section of contentSections) creditObserver.observe(section);
+  creditObserver.observe(pageMain);
+}
+window.addEventListener('resize', updateCreditSpacing);
 applyLanguage();
 $('language-toggle').onclick = () => {
   language = language === 'zh-CN' ? 'en' : 'zh-CN';
