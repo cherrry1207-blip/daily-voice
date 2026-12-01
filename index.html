@@ -294,7 +294,7 @@ body[data-view=detail] .playback-surface {
 }
 body[data-view=detail] .player-actions { margin:0 0 30px; padding-inline:10px; }
 body[data-view=detail] #status:not(.media-error) { position:absolute; clip-path:inset(50%); }
-body[data-view=detail] #mark-heard {
+body[data-view=detail] #mark-heard, #queue-mark-heard {
   position:absolute; inset:0 0 auto auto; width:auto; margin:0; padding:0 10px; height:var(--detail-badge-height); min-height:0;
   border-radius:0 20px 0 14px;
   background:#E7F2FF; color:#A9D4FF; font-size:13px;
@@ -413,7 +413,12 @@ body[data-view=queue] #player-card { padding:0; background:transparent; }
 body[data-view=queue] .track-heading { padding:4px 8px 28px; }
 body[data-view=queue] #listened-date { display:block; color:#B8BDC7; font-size:13px; line-height:18px; margin-top:8px; }
 body[data-view=queue] .playback-surface { background:white; border-radius:20px 20px 0 0; padding:32px 20px 25px; }
-body[data-view=queue][data-queue-source=all] .playback-surface { border-radius:20px; }
+body[data-view=queue][data-queue-source=all] .playback-surface {
+  position:relative; border-radius:20px; --detail-badge-height:32px;
+  padding-top:calc(var(--detail-badge-height) + 20px);
+}
+#queue-mark-heard { border:0; }
+#queue-mark-heard:disabled { opacity:1; background:#F0F1F6; color:#B8BDC7; }
 body[data-view=queue] .player-actions { margin:0 0 30px; padding-inline:20px; }
 .playback-surface .audio-bar { height:24px; min-height:24px; grid-template-rows:24px; }
 body[data-view=home] .player-actions { margin:29px 0 38px; padding-inline:20px; }
@@ -633,6 +638,7 @@ body[data-view=originals] #list-title { color:#1C1F28; font:600 17px/24px Outfit
 </div></details>
 </div>
 <button id="mark-heard" lang="en" aria-pressed="false" disabled>Mark as listened</button>
+<button id="queue-mark-heard" type="button" lang="en" hidden>Mark as listened</button>
 <button id="home-unmark-heard" type="button" lang="en" hidden>Mark as unlistened</button>
 </div>
 <div id="study-slot"><div id="study-form">
@@ -650,7 +656,7 @@ body[data-view=originals] #list-title { color:#1C1F28; font:600 17px/24px Outfit
 <p class="lookup-hint">选中单词或短语，即可查询音标和释义。</p></details>
 <details id="translation-details"><summary>Translate Chinese</summary><p id="imported-translation" lang="zh-CN"></p></details>
 <section id="episode-vocabulary" hidden aria-labelledby="episode-vocab-title"><h3 id="episode-vocab-title" lang="en">Words <span class="list-count" id="episode-word-total">0</span></h3><ul id="episode-words"></ul></section>
-<div class="links"><a id="original" target="_blank" rel="noopener">B 站原集</a><a id="compilation" target="_blank" rel="noopener">B 站单遍原声</a></div>
+<div class="links"><a id="original" target="_blank" rel="noopener">B站coach shane的原声讲解</a><a id="compilation" target="_blank" rel="noopener">B 站单遍原声</a></div>
 </div></div>
 <section id="queue-complete" hidden aria-labelledby="queue-complete-title">
 <h2 id="queue-complete-title" role="status">Queue complete</h2>
@@ -691,7 +697,7 @@ body[data-view=originals] #list-title { color:#1C1F28; font:600 17px/24px Outfit
   </form>
 </dialog>
 </section>
-<footer>内置前 50 道听写题的单遍原声。<a id="footer-original" target="_blank" rel="noopener">B 站入口可打开原声</a>。<a href="https://gerrardynwa.github.io/2020/02/14/daily-english-dictation/" target="_blank" rel="noopener">主题参考</a> · <a href="https://github.com/skywind3000/ECDICT" target="_blank" rel="noopener">词典来源 ECDICT</a></footer>
+<footer>内置前 50 道听写题的单遍原声。 B 站入口可打开原声。 <a href="https://gerrardynwa.github.io/2020/02/14/daily-english-dictation/" target="_blank" rel="noopener">主题参考</a> · <a href="https://github.com/skywind3000/ECDICT" target="_blank" rel="noopener">词典来源 ECDICT</a></footer>
 </main>
 <!-- Noto Sans SC font license
 Copyright 2014-2021 Adobe (http://www.adobe.com/), with Reserved Font Name 'Source'
@@ -1009,6 +1015,7 @@ let current = 0;
 let homeTrack = 0;
 let looping = false;
 const finishedTracks = new Set();
+const remarkableTracks = new Set();
 let queue = [];
 let queuePosition = 0;
 let queueSource = null;
@@ -1098,10 +1105,8 @@ function select(index) {
   refreshStudy();
   $('original').hidden = Boolean(imported);
   $('compilation').hidden = Boolean(imported);
-  $('footer-original').hidden = Boolean(imported);
-  $('original').href = 'https://www.bilibili.com/video/BV1U7411a7xG/?p=' + (index + 1);
+  $('original').href = 'https://www.bilibili.com/video/BV1U7411a7xG/?p=' + (index + 2);
   $('compilation').href = 'https://www.bilibili.com/video/BV1h94y1F7NH/?t=' + Math.floor(sourceStart);
-  $('footer-original').href = $('compilation').href;
   buttons.forEach((button, i) => button.setAttribute('aria-pressed', String(i === index)));
 }
 function setAudioLoading() {
@@ -1182,7 +1187,7 @@ const playButton = $('play');
 const getButton = $('mark-heard');
 function updateGetAvailability() {
   getButton.disabled = document.body.dataset.view === 'home' &&
-    (heard.has(current) || !finishedTracks.has(current) || document.body.dataset.audio !== 'ready');
+    (heard.has(current) || !(finishedTracks.has(current) || remarkableTracks.has(current)) || document.body.dataset.audio !== 'ready');
 }
 media.addEventListener('ended', () => {
   if (document.body.dataset.view === 'queue') {
@@ -1224,14 +1229,19 @@ function recordListening() {
   if (heard.has(current)) return true;
   heard.add(current);
   heardDates[current] ??= new Date().toISOString();
-  if (saveStudy()) return true;
+  if (saveStudy()) {
+    remarkableTracks.delete(current);
+    return true;
+  }
   heard.delete(current);
   delete heardDates[current];
   return false;
 }
 function homeNeighbors() {
+  let previous = current - 1;
+  while (previous >= 0 && !heard.has(previous)) previous--;
   return {
-    previous:tracks.findLastIndex((_, index) => index < current && heard.has(index)),
+    previous,
     next:tracks.findIndex((_, index) => index > current && !heard.has(index))
   };
 }
@@ -1387,6 +1397,10 @@ function refreshStudy() {
   $('vocabulary-total').textContent = words.length;
   $('sentences-total').textContent = document.body.dataset.view === 'originals' ? tracks.length : heard.size;
   updateGetAvailability();
+  const queueMark = $('queue-mark-heard');
+  queueMark.hidden = document.body.dataset.view !== 'queue' || queueSource !== 'all';
+  queueMark.disabled = heard.has(current);
+  queueMark.textContent = queueMark.disabled ? 'Listened' : 'Mark as listened';
   $('mark-heard').setAttribute('aria-pressed', String(heard.has(current)));
   $('home-unmark-heard').hidden = document.body.dataset.view !== 'home' || !heard.has(current);
   $('mark-heard').textContent = document.body.dataset.view === 'home' ?
@@ -1524,9 +1538,13 @@ function unmarkListening() {
 $('home-unmark-heard').onclick = () => {
   if (document.body.dataset.view !== 'home' || !heard.has(current)) return;
   if (!unmarkListening()) return;
-  finishedTracks.add(current);
+  remarkableTracks.add(current);
   resetPlaybackPosition();
   refreshStudy();
+};
+$('queue-mark-heard').onclick = () => {
+  if (document.body.dataset.view !== 'queue' || queueSource !== 'all' || heard.has(current)) return;
+  if (recordListening()) refreshStudy();
 };
 $('mark-heard').onclick = () => {
   if (document.body.dataset.view === 'home') {
@@ -1930,6 +1948,7 @@ $('save-import').onclick = async () => {
     words = words.filter(entry => entry.index !== index);
     delete heardDates[index];
     finishedTracks.delete(index);
+    remarkableTracks.delete(index);
     importRevisions[index] = record.revision;
     saveStudy();
     homeTrack = index;
