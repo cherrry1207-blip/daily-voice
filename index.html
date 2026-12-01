@@ -122,7 +122,7 @@ header p { color:var(--muted); font-size:15px; }
 .links { display:flex; flex-wrap:wrap; justify-content:center; gap:8px 20px; }
 #nothing-heard { margin:12px 0 0; }
 body[data-view=home] footer { margin-top:48px; }
-body:not([data-view=home]) footer { display:none; }
+body:not([data-view=home]) .footer-sources { display:none; }
 #word-list { margin-bottom:0; }
 #words-empty { margin-top:10px; }
 body:not([data-view=home]) .collection,body[data-view=home] #back-home,body[data-view=home] #study-form,
@@ -702,7 +702,7 @@ body[data-view=originals] #list-title { color:#1C1F28; font:600 17px/24px Outfit
   </form>
 </dialog>
 </section>
-<footer>内置前 50 道听写题的单遍原声。 B 站入口可打开原声。 <a href="https://gerrardynwa.github.io/2020/02/14/daily-english-dictation/" target="_blank" rel="noopener">主题参考</a> · <a href="https://github.com/skywind3000/ECDICT" target="_blank" rel="noopener">词典来源 ECDICT</a></footer>
+<footer><span class="footer-sources">内置前 50 道听写题的单遍原声。 B 站入口可打开原声。 <a href="https://gerrardynwa.github.io/2020/02/14/daily-english-dictation/" target="_blank" rel="noopener">主题参考</a> · <a href="https://github.com/skywind3000/ECDICT" target="_blank" rel="noopener">词典来源 ECDICT</a> · </span><span lang="en">Design by cherry1207</span></footer>
 </main>
 <!-- Noto Sans SC font license
 Copyright 2014-2021 Adobe (http://www.adobe.com/), with Reserved Font Name 'Source'
