@@ -29,6 +29,7 @@
 
 :root {
   color-scheme: light;
+  overscroll-behavior-y: none;
   background: #f4f6f9;
   color: #171b26;
   font: 300 16px/1.55 -apple-system, BlinkMacSystemFont, "PingFang SC", system-ui, sans-serif;
@@ -38,7 +39,7 @@
   --pale: #eef2ff;
 }
 * { box-sizing: border-box; }
-body { margin: 0; }
+body { margin: 0; overscroll-behavior-y:none; }
 main { max-width: 1160px; margin: auto; padding: 24px 28px 44px; }
 header {
   display: grid;
@@ -73,7 +74,6 @@ details p { margin: 8px 0; }
 #status { min-height: 1.55em; margin: 10px 0 16px; color: var(--muted); font-size: 14px; }
 .items { display: grid; gap: 5px; max-height: 520px; overflow: auto; margin-top: 14px; }
 .items button { text-align: left; display: flex; gap: 10px; align-items: center; background: white; border-color: transparent; }
-.items button:hover { background: #f6f8fc; }
 .items button[aria-pressed=true] { background: var(--pale); border-color: #b6c5f5; }
 .label { color: var(--blue); font-size: 14px; font-weight: 500; margin-bottom: 7px; }
 footer { font-size: 14px; color: var(--muted); margin-top: 20px; }
@@ -115,7 +115,6 @@ header p { color:var(--muted); font-size:15px; }
 .items { max-height:none; overflow:visible; gap:0; }
 .items button { border-radius:0; border:0; padding:12px 2px; }
 .items button[aria-pressed=true] { background:white; border-color:var(--line); color:inherit; }
-.items button:hover { background:#fffbe1; }
 .originals-link, .links { margin:48px 0 0; text-align:center; }
 .originals-link { font-size:14px; }
 .links { display:flex; flex-wrap:wrap; justify-content:center; gap:8px 20px; }
@@ -179,7 +178,13 @@ footer, .links { text-align:center; }
 .word-gloss { display:block; font-size:14px; margin-top:2px; }
 #word-list li { padding:0; }
 .word-entry { display:flex; width:100%; padding:12px 0; background:transparent; border:0; text-align:left; }
-.word-entry:hover { background:#f7f7fa; border-radius:0; }
+@media (hover:hover) and (pointer:fine) {
+  .items button:hover { background:#fffbe1; }
+  .word-entry:hover { background:#f7f7fa; border-radius:0; }
+}
+@media (hover:none) {
+  .items button, .word-entry { -webkit-tap-highlight-color:transparent; }
+}
 
 /* Voice Player mobile artboards */
 main { max-width:404px; padding:20px 16px 40px; }
@@ -217,6 +222,7 @@ body[data-view=queue] .audio-bar { grid-template-columns:max-content minmax(0,1f
 #queue-mode { display:grid; place-items:center; width:24px; height:24px; min-height:24px; padding:0; border:0; background:transparent; }
 #queue-mode svg { display:block; }
 #seek {
+  touch-action: pinch-zoom;
   --played:0%;
   appearance:none; -webkit-appearance:none; width:100%; min-width:0;
   height:32px; margin:0; padding:0; border:0; background:transparent; cursor:pointer;
@@ -561,12 +567,12 @@ body[data-view=home] #mark-heard,
   letter-spacing:0.5px;
 }
 #words-player { padding:24px 20px 20px; text-align:center; }
-#words-swipe-area { display:flow-root; touch-action:pan-y pinch-zoom; }
+#words-swipe-area { display:flow-root; touch-action:pan-y pinch-zoom; -webkit-user-select:none; user-select:none; }
 #words-swipe-hint { margin:12px 0 0; color:var(--muted); font-size:12px; }
 #words-progress { color:var(--muted); margin:0 0 18px; font-size:12px; line-height:18px; }
 #words-current-ipa { color:var(--muted); margin:0; }
 #words-current-term { overflow-wrap:anywhere; }
-#words-current-gloss { margin:20px 0 28px; }
+#words-current-gloss { margin:20px 0 56px; }
 .words-player-actions { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
 #words-player-control, #words-player-mode {
   width:100%; min-height:48px; border:0; border-radius:10px;
@@ -578,7 +584,7 @@ body[data-view=home] #mark-heard,
 #empty-words-count { display:none; margin:42px 0 0; text-align:center; }
 body[data-view=words] #empty-words-count:not([hidden]) { display:block; }
 body[data-view=words] main:has(#empty-words-count:not([hidden])) {
-  display:flex; flex-direction:column; min-height:100dvh; box-sizing:border-box;
+  display:flex; flex-direction:column; min-height:100vh; min-height:100svh; box-sizing:border-box;
   padding-bottom:max(40px, env(safe-area-inset-bottom));
 }
 body[data-view=words] main:has(#empty-words-count:not([hidden])) footer {
@@ -601,7 +607,7 @@ main[data-long-page] { --credit-gap:var(--long-credit-gap); }
 body[data-view=queue][data-queue-source=all] main,
 body[data-view=words-player] main {
   display:flex; flex-direction:column; box-sizing:border-box;
-  min-height:100vh; min-height:100dvh;
+  min-height:100vh; min-height:100svh;
   padding-bottom:max(50px, env(safe-area-inset-bottom));
 }
 body[data-view=queue][data-queue-source=all] footer,
@@ -609,6 +615,9 @@ body[data-view=words-player] footer {
   margin-top:auto; padding-top:var(--credit-gap, 42px);
 }
 
+@media (max-width:480px) and (pointer:coarse) {
+  body[data-view=home] main { padding-top:28px; }
+}
 @media (max-width:360px) {
   body[data-view=home] main { padding-top:24px; }
   .collection-grid button { padding-inline:12px; }
@@ -1372,7 +1381,7 @@ for (const option of speedOptions) {
     media.playbackRate = media.defaultPlaybackRate;
     for (const button of speedOptions) button.setAttribute('aria-pressed', String(button === option));
     $('audio-options').open = false;
-    $('audio-options').querySelector('summary').focus();
+    $('audio-options').querySelector('summary').focus({preventScroll:true});
   };
 }
 const playButton = $('play');
@@ -1853,8 +1862,12 @@ function switchWord(offset) {
 const wordSwipeArea = $('words-swipe-area');
 let wordSwipe;
 wordSwipeArea.addEventListener('pointerdown', event => {
-  if (event.pointerType !== 'touch') return;
-  wordSwipe = event.isPrimary ? {id:event.pointerId, x:event.clientX, y:event.clientY} : null;
+  if (!event.isPrimary || event.button !== 0) {
+    wordSwipe = null;
+    return;
+  }
+  wordSwipe = {id:event.pointerId, x:event.clientX, y:event.clientY};
+  wordSwipeArea.setPointerCapture(event.pointerId);
 });
 wordSwipeArea.addEventListener('pointercancel', event => {
   if (wordSwipe?.id === event.pointerId) wordSwipe = null;
@@ -1987,7 +2000,7 @@ function showScreen(view) {
   $('transcript-details').open = view === 'detail' || view === 'queue';
   if (view === 'home') $('episode').textContent = 'Voice-' + String(current + 1).padStart(2, '0');
   refreshStudy();
-  window.scrollTo(0, listScroll[view] ?? 0);
+  if (view !== previous) window.scrollTo(0, listScroll[view] ?? 0);
 }
 function navigate(view) { showScreen(view); updateRoute(view); }
 $('back-home').onclick = () => document.body.dataset.view === 'queue' ? queueBack() :
