@@ -570,9 +570,16 @@ body[data-view=home] #mark-heard,
 #words-swipe-area { display:flow-root; touch-action:pan-y pinch-zoom; -webkit-user-select:none; user-select:none; }
 #words-swipe-hint { margin:12px 0 0; color:var(--muted); font-size:12px; }
 #words-progress { color:var(--muted); margin:0 0 18px; font-size:12px; line-height:18px; }
-#words-current-ipa { color:var(--muted); margin:0; }
-#words-current-term { overflow-wrap:anywhere; }
-#words-current-gloss { margin:20px 0 56px; }
+#words-current-ipa {
+  color:var(--muted); margin:0; height:1.55em; line-height:1.55;
+  overflow:hidden; white-space:nowrap; text-overflow:ellipsis;
+}
+#words-current-term, #words-current-gloss {
+  display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2;
+  overflow:hidden; overflow-wrap:anywhere;
+}
+#words-current-term { height:2.5em; line-height:1.25; align-content:end; }
+#words-current-gloss { margin:20px 0 56px; height:3.1em; line-height:1.55; }
 .words-player-actions { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
 #words-player-control, #words-player-mode {
   width:100%; min-height:48px; border:0; border-radius:10px;
@@ -583,37 +590,25 @@ body[data-view=home] #mark-heard,
 #words-play-status { margin:0 0 8px; color:var(--muted); font-size:13px; text-align:center; }
 #empty-words-count { display:none; margin:42px 0 0; text-align:center; }
 body[data-view=words] #empty-words-count:not([hidden]) { display:block; }
-body[data-view=words] main:has(#empty-words-count:not([hidden])) {
-  display:flex; flex-direction:column; min-height:100vh; min-height:100svh; box-sizing:border-box;
-  padding-bottom:max(40px, env(safe-area-inset-bottom));
-}
-body[data-view=words] main:has(#empty-words-count:not([hidden])) footer {
-  margin-top:auto; padding-top:var(--credit-gap, 24px);
-}
-body:is([data-view=sentences],[data-view=originals]) main,
+body:is([data-view=sentences],[data-view=originals]) main:has(#play-all:not([hidden])),
 body[data-view=words] main:has(#words-play-bar:not([hidden])) {
   padding-bottom:calc(80px + var(--play-all-bottom));
-}
-body:is([data-view=sentences],[data-view=originals]) main:has(#empty-play-all:not([hidden])) {
-  padding-bottom:24px;
 }
 body:is([data-view=sentences],[data-view=originals]) #play-all-bar:has(#play-all[hidden]) { display:none; }
 #empty-play-all { display:none; margin:42px 0 0; text-align:center; }
 body:is([data-view=sentences],[data-view=originals]) #empty-play-all:not([hidden]) { display:block; }
 .design-credit { color:#C5CAD3; }
-body:not([data-view=home]) footer { margin:var(--credit-gap, 42px) 0 0; }
-main { --long-credit-gap:100px; }
-main[data-long-page] { --credit-gap:var(--long-credit-gap); }
-body[data-view=queue][data-queue-source=all] main,
-body[data-view=words-player] main {
-  display:flex; flex-direction:column; box-sizing:border-box;
+main {
+  --short-credit-gap:42px;
+  display:flex; flex-direction:column;
   min-height:100vh; min-height:100svh;
   padding-bottom:max(50px, env(safe-area-inset-bottom));
 }
-body[data-view=queue][data-queue-source=all] footer,
-body[data-view=words-player] footer {
-  margin-top:auto; padding-top:var(--credit-gap, 42px);
+main[data-long-page] { --credit-gap:100px; }
+main > footer, body[data-view=home] main > footer {
+  margin: auto 0 0; padding-top:var(--credit-gap, var(--short-credit-gap));
 }
+body[data-view=home] main { --short-credit-gap:48px; }
 
 @media (max-width:480px) and (pointer:coarse) {
   body[data-view=home] main { padding-top:28px; }
@@ -2472,10 +2467,11 @@ function updateCreditSpacing() {
     .filter(section => section.getClientRects().length)
     .map(section => section.getBoundingClientRect().bottom - mainTop));
   const bottomPadding = parseFloat(getComputedStyle(pageMain).paddingBottom) || 0;
-  const footerHeight = parseFloat(getComputedStyle(pageFooter).lineHeight) || 18;
-  const longGap = parseFloat(getComputedStyle(pageMain).getPropertyValue('--long-credit-gap'));
+  const footerPadding = parseFloat(getComputedStyle(pageFooter).paddingTop) || 0;
+  const footerHeight = pageFooter.getBoundingClientRect().height - footerPadding;
+  const shortGap = parseFloat(getComputedStyle(pageMain).getPropertyValue('--short-credit-gap'));
   const viewportHeight = document.documentElement.clientHeight || window.innerHeight;
-  const needsScroll = contentBottom + longGap + footerHeight + bottomPadding > viewportHeight;
+  const needsScroll = contentBottom + shortGap + footerHeight + bottomPadding > viewportHeight;
   pageMain.toggleAttribute('data-long-page', document.body.dataset.view !== 'home' && needsScroll);
 }
 if (typeof ResizeObserver !== 'undefined') {
