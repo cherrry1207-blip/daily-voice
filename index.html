@@ -1236,6 +1236,9 @@ function toggleQueueContent() {
   translationDetails.hidden = combined;
 }
 const media = $('audio');
+if (navigator.audioSession) {
+  navigator.audioSession.type = 'playback';
+}
 function createTrackButton([title], index) {
   const button = document.createElement('button');
   const rowText = document.createElement('span');
@@ -1264,6 +1267,8 @@ function createTrackButton([title], index) {
 const buttons = tracks.map(createTrackButton);
 function setLoop(on) {
   looping = on;
+  // Let the first pass finish normally so it can unlock Mark as listened.
+  media.loop = on && finishedTracks.has(current);
   $('loop').setAttribute('aria-pressed', String(on));
 }
 function select(index) {
@@ -1395,7 +1400,10 @@ media.addEventListener('ended', () => {
   }
   finishedTracks.add(current);
   updateGetAvailability();
-  if (looping) play({restart:true});
+  if (looping) {
+    media.loop = true;
+    play({restart:true});
+  }
 });
 function updatePlayButton() {
   const replay = document.body.dataset.view === 'queue' && !$('queue-complete').hidden;
