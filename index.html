@@ -1328,11 +1328,24 @@ function showMediaError(message) {
   $('status').classList.add('media-error');
   $('status').textContent = message;
 }
-function play({ restart = false } = {}) {
+let playbackAttempt = 0;
+function play({ restart = false, recoverStall = false } = {}) {
   if (restart || media.ended) media.currentTime = 0;
   const episode = current;
-  media.play().catch(error => {
-    if (episode !== current || error.name === 'AbortError') return;
+  const attempt = ++playbackAttempt;
+  const startTime = media.currentTime;
+  media.play().then(() => {
+    if (!recoverStall) return;
+    setTimeout(() => {
+      if (attempt !== playbackAttempt || episode !== current ||
+          document.body.dataset.view !== 'queue' || media.paused || media.ended ||
+          media.seeking || media.readyState < 3 ||
+          Math.abs(media.currentTime - startTime) > 0.05) return;
+      media.pause();
+      play();
+    }, 900);
+  }).catch(error => {
+    if (attempt !== playbackAttempt || episode !== current || error.name === 'AbortError') return;
     showMediaError('音频无法播放，请重试。');
   });
 }
@@ -1548,7 +1561,7 @@ function playQueued(position, autoplay = true, seconds = 0) {
     ? '已听列表已播放完毕。\n可重播本队列，或返回首页继续听。'
     : '全部列表已播放完毕。\n可重播本队列，或返回全部目录。';
   $('queue-return').textContent = queueSource === 'listened' ? ui('Back to home') : ui('Back to all recordings');
-  if (autoplay) play({restart:true});
+  if (autoplay) play({restart:true, recoverStall:true});
   saveQueue();
 }
 function startQueue(source, startIndex, autoplay, restored) {
