@@ -710,6 +710,8 @@ body[data-view=originals] #list-title { color:#1C1F28; font:600 17px/24px Outfit
 </svg></button>
 </div>
 <audio id="audio" preload="metadata"></audio>
+<!-- WebKit #261554 workaround: a second, idle audio element during background source changes. -->
+<audio hidden preload="metadata" src="data:audio/wav;base64,UklGRnQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YVAAAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgA=="></audio>
 <div class="audio-bar" role="group" aria-label="音频控制">
 <span id="audio-time" class="audio-time">0:00</span>
 <input id="seek" data-at-start type="range" min="0" max="1" step="any" value="0" aria-label="播放进度">
