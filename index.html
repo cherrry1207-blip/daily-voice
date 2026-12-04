@@ -580,7 +580,15 @@ body[data-view=home] #mark-heard,
   overflow:hidden; overflow-wrap:anywhere;
 }
 .words-term-slot { display:grid; align-items:end; grid-template-columns:minmax(0,1fr); min-height:60px; }
-.words-gloss-slot { margin:20px 0 56px; min-height:3.1em; }
+.words-gloss-slot { margin:20px 0 56px; min-height:3.1em; position:relative; }
+.words-swipe-indicator {
+  position:absolute; top:calc(100% + 26px); left:50%; transform:translateX(-50%);
+  width:52px; height:2px; border-radius:999px; background:#E3E5EB; pointer-events:none;
+}
+.words-swipe-indicator::before {
+  content:""; display:block; width:12px; height:100%; border-radius:inherit;
+  background:#9EA5B0; transform:translateX(var(--word-offset, 0px));
+}
 #words-current-term { line-height:1.25; }
 #words-current-gloss { line-height:1.55; }
 .words-player-actions { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
@@ -641,7 +649,10 @@ body[data-view=originals] #list-title { color:#1C1F28; font:600 17px/24px Outfit
     <p id="words-progress"></p>
     <div class="words-term-slot"><h2 id="words-current-term" lang="en"></h2></div>
     <p id="words-current-ipa"></p>
-    <div class="words-gloss-slot"><p id="words-current-gloss" lang="zh-CN"></p></div>
+    <div class="words-gloss-slot">
+      <p id="words-current-gloss" lang="zh-CN"></p>
+      <span id="words-swipe-indicator" class="words-swipe-indicator" aria-hidden="true" hidden></span>
+    </div>
   </div>
   <p id="words-play-status" role="status" hidden></p>
   <div class="words-player-actions">
@@ -1709,6 +1720,9 @@ function updateWordPlayback() {
   const word = words[index].word;
   const [ipa, gloss] = lookupSavedWord(words[index]);
   $('words-progress').textContent = (index + 1) + ' / ' + words.length;
+  const indicator = $('words-swipe-indicator');
+  indicator.hidden = words.length < 2;
+  indicator.style.setProperty('--word-offset', (words.length > 1 ? 40 * index / (words.length - 1) : 0) + 'px');
   $('words-current-term').textContent = word;
   $('words-current-ipa').textContent = ipa ? '/' + ipa + '/' : '';
   $('words-current-gloss').textContent = gloss || '词典暂无释义';
